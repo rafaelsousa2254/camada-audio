@@ -1,3 +1,5 @@
 ﻿**/bin/
 **/obj/
 .cli/
+dist/
+dist2/
