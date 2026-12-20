@@ -1,0 +1,52 @@
+﻿# Camada Audio
+
+Aplicativo desktop para Windows, com WPF/.NET 11 e NAudio 2.2.1 (MIT). O projeto permanece isolado nesta pasta.
+
+## Etapa atual: 3 de 8
+
+A captura do microfone alimenta dois barramentos WASAPI independentes:
+
+- **Monitor**: saída local para fones/caixas.
+- **Transmissão**: saída selecionável, recomendada para um cabo de áudio virtual que apareça como microfone em outros programas.
+
+Cada barramento tem dispositivo de saída, roteamento do microfone, volume mestre, mute e medidor próprios. O canal pode enviar para um, ambos ou nenhum. É possível alterar roteamento, mute e volumes enquanto o motor está ativo. Para trocar os dispositivos, pare o motor primeiro. O motor só captura quando iniciado pelo usuário.
+
+O processamento ainda usa uma cópia simples dos buffers capturados para cada saída. Não há mixer de vários canais, PAN, efeitos ou roteamento por fonte além do microfone nesta etapa. O medidor mostra o pico estimado após ganho e controles do barramento; não mede retorno acústico no dispositivo final.
+
+## Usar transmissão como microfone em apps
+
+Uma opção gratuita é o **VB-CABLE** da VB-Audio, distribuído como donationware. Baixe do [site oficial](https://vb-audio.com/Cable/), extraia o arquivo e execute o instalador como administrador; o fabricante pede reinicialização após instalar. O driver cria dois endpoints: `CABLE Input` (reprodução) e `CABLE Output` (gravação). Veja também a [documentação oficial](https://vb-audio.com/Voicemeeter/Voicemeeter_UserManual.pdf) para os nomes e o fluxo entre os dois endpoints.
+
+1. No Camada Audio, escolha seu microfone físico como entrada.
+2. Marque **Roteado** em Transmissão e selecione `CABLE Input` como saída.
+3. Se quiser se ouvir, mantenha Monitor roteado para seus fones/caixas. Use fones para reduzir realimentação.
+4. No Discord, jogo ou programa, selecione `CABLE Output` como microfone.
+5. Não selecione `CABLE Input` como saída de Monitor, pois o endpoint de reprodução é o destino do áudio transmitido.
+
+VB-CABLE é um driver de terceiros. Sua instalação exige privilégio de administrador e reinicialização do Windows; o Camada Audio não o instala nem altera os padrões do sistema.
+
+## Limitações desta etapa
+
+- WASAPI compartilhado com período solicitado de 60 ms; latência efetiva depende de hardware, driver e Windows.
+- O ganho de entrada e o medidor são calculados para PCM 16-bit e IEEE float 32-bit. Outros formatos passam pelo caminho de áudio sem ganho digital adicional ou leitura de pico.
+- Erros de captura e saída são apresentados, mas a reconexão automática após desconexão ainda não existe.
+- Mute/volume podem parar ou atenuar o sinal no barramento, mas não existem controles de PAN, SOLO, gate, compressor ou canais múltiplos ainda.
+
+## Plano técnico
+
+1. Estrutura WPF, identidade visual e shell da mesa (concluída).
+2. Enumerar dispositivos WASAPI e implementar captura/reprodução real de microfone (concluída).
+3. Barramentos Monitor e Transmissão com volumes, mute, medidores, saídas e roteamento independentes (concluída nesta etapa).
+4. Soundboard e reprodução simultânea com destinos e volumes por som.
+5. Captura por processo quando suportada pelo Windows, sem dependência de API interna do Spotify.
+6. Pipeline de voz e processadores modulares, avaliando bibliotecas gratuitas compatíveis.
+7. Perfis e persistência SQLite; atalhos e demais recursos selecionados.
+8. Validação, otimização e empacotamento.
+
+## Arquitetura prevista
+
+`CamadaAudio.Core`, `CamadaAudio.AudioEngine`, `CamadaAudio.AudioDevices`, `CamadaAudio.AudioRouting`, `CamadaAudio.Soundboard`, `CamadaAudio.VoiceEffects`, `CamadaAudio.SpotifyCapture`, `CamadaAudio.Profiles`, `CamadaAudio.Settings` e `CamadaAudio.UI`. Os módulos serão separados quando a implementação de cada etapa os justificar, mantendo contratos independentes.
+
+## Compilar
+
+No Windows com .NET 11 SDK: `dotnet build src/CamadaAudio.UI/CamadaAudio.UI.csproj`
