@@ -197,11 +197,10 @@ public sealed class MicrophoneAudioEngine : IDisposable
 
     private void OnCaptureStopped(object? sender, StoppedEventArgs e)
     {
-        if (e.Exception is not null)
-        {
-            IsRunning = false;
-            Faulted?.Invoke(this, $"Captura interrompida pelo Windows: {e.Exception.Message}");
-        }
+        IsRunning = false;
+        Faulted?.Invoke(this, e.Exception is null
+            ? "Captura encerrada pelo Windows"
+            : $"Captura interrompida pelo Windows: {e.Exception.Message}");
     }
 
     public void Stop()

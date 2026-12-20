@@ -1,6 +1,4 @@
-﻿using System.Configuration;
-using System.Data;
-using System.Windows;
+﻿using System.Windows;
 
 namespace CamadaAudio.UI;
 
@@ -10,4 +8,3 @@ namespace CamadaAudio.UI;
 public partial class App : Application
 {
 }
-

@@ -62,12 +62,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         };
         _playbackTimer.Start();
         ReloadSounds();
-        _engine.BusLevelChanged += (_, args) => Application.Current.Dispatcher.BeginInvoke(() =>
+        _engine.BusLevelChanged += (_, args) => Application.Current?.Dispatcher.BeginInvoke(() =>
         {
             if (args.Bus == AudioBusId.Monitor) MonitorLevel = args.Level * 100;
             else TransmissionLevel = args.Level * 100;
         });
-        _engine.Faulted += (_, message) => Application.Current.Dispatcher.BeginInvoke(() => HandleFault(message));
+        _engine.Faulted += (_, message) => Application.Current?.Dispatcher.BeginInvoke(() => HandleFault(message));
         _ = RefreshAsync();
     }
 
@@ -200,29 +200,33 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     private void ReloadSounds()
     {
+        foreach (var item in Sounds) item.Dispose();
         Sounds.Clear();
         foreach (var entry in Library.Sounds) Sounds.Add(new SoundItemViewModel(this, entry));
         Categories.Clear();
         foreach (var category in Library.Categories) Categories.Add(category);
     }
 
-    private void ImportSounds()
+    private async void ImportSounds()
     {
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
             Multiselect = true,
             Filter = "Arquivos de áudio|*.wav;*.mp3;*.ogg;*.flac|WAV (*.wav)|*.wav|MP3 (*.mp3)|*.mp3|OGG (*.ogg)|*.ogg|FLAC (*.flac)|*.flac"
         };
-        if (dialog.ShowDialog() != true) return;
+        if (dialog.ShowDialog() != true || Busy) return;
+        var files = dialog.FileNames;
+        var category = SoundLibraryService.SanitizeCategory(string.IsNullOrWhiteSpace(ImportCategory) ? "Geral" : ImportCategory);
+        if (category.Length == 0) category = "Geral";
+        Busy = true;
         try
         {
-            var category = SoundLibraryService.SanitizeCategory(string.IsNullOrWhiteSpace(ImportCategory) ? "Geral" : ImportCategory);
-            if (category.Length == 0) category = "Geral";
-            var count = Library.Import(dialog.FileNames, category).Count;
+            var count = await Task.Run(() => Library.Import(files, category).Count);
+            Application.Current?.Dispatcher.Invoke(ReloadSounds);
             SetNotice(count == 1 ? "1 áudio importado na biblioteca." : $"{count} áudios importados na biblioteca.");
         }
         catch (Exception ex) { SetNotice($"Falha ao importar: {ex.Message}"); }
-        finally { ReloadSounds(); }
+        finally { Busy = false; }
     }
 
     private void PlaySound(SoundItemViewModel? item)
@@ -270,6 +274,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Playback.StopSound(item.Id);
             Library.Remove(item.Id);
+            item.Dispose();
             Sounds.Remove(item);
             SetNotice($"\"{name}\" removido da biblioteca.");
         }
@@ -284,13 +289,13 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         OnChanged(nameof(IsRunning)); OnChanged(nameof(DeviceSelectionEnabled));
         OnChanged(nameof(MonitorRouteEnabled)); OnChanged(nameof(TransmissionRouteEnabled)); OnChanged(nameof(RunLabel));
     }
-    public void SetNotice(string message) { Status = "Biblioteca"; StatusDetail = message; ToastMessage = message; }
+    public void SetNotice(string message) { Status = "Aviso"; StatusDetail = message; ToastMessage = message; }
 
     private void OnChanged([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     public void Dispose()
     {
         _playbackTimer.Stop();
-        foreach (var item in Sounds) item.FlushSave();
+        foreach (var item in Sounds) item.Dispose();
         Playback.Dispose();
         _engine.Dispose();
     }

@@ -66,8 +66,9 @@
 
                                     <TextBox Grid.Column="0" Style="{StaticResource DarkTextBox}"
                                              Text="{Binding Name, UpdateSourceTrigger=LostFocus}"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding Category}" Style="{StaticResource MutedLabel}"
-                                               VerticalAlignment="Center" Margin="12,0"/>
+                                    <ComboBox Grid.Column="1" IsEditable="True" Margin="12,0" VerticalAlignment="Center"
+                                              ItemsSource="{Binding DataContext.Categories, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                              SelectedItem="{Binding Category, UpdateSourceTrigger=PropertyChanged}"/>
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                         <TextBlock Text="Atalho" Style="{StaticResource MutedLabel}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                         <TextBox Width="90" Style="{StaticResource DarkTextBox}"

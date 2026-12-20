@@ -110,7 +110,11 @@ internal sealed class ClipSampleProvider : ISampleProvider
             if (clipVolume.HasValue) _clipVolume = Math.Clamp(clipVolume.Value, 0f, 1f);
             if (busVolume.HasValue) _busVolume = Math.Clamp(busVolume.Value, 0f, 1f);
             if (busMuted.HasValue) _busMuted = busMuted.Value;
-            if (loop.HasValue) _loop = loop.Value;
+            if (loop.HasValue)
+            {
+                _loop = loop.Value;
+                if (_loop) IsFinished = false;
+            }
         }
     }
 

@@ -7,14 +7,6 @@
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
 
-        <!-- Colors -->
-        <SolidColorBrush x:Key="BaseBg" Color="#151515"/>
-        <SolidColorBrush x:Key="GlassSiderBg" Color="#1A151515"/>
-        <SolidColorBrush x:Key="CardBg" Color="#1C1C1C"/>
-        <SolidColorBrush x:Key="BorderColor" Color="#40808080"/>
-        <SolidColorBrush x:Key="AccentColor" Color="#ffdc00"/>
-        <SolidColorBrush x:Key="MutedText" Color="#808080"/>
-
         <!-- Nav Button Style with Hover State -->
         <Style x:Key="NavButton" TargetType="Button">
             <Setter Property="Foreground" Value="#C0C0C0"/>
@@ -223,7 +215,7 @@
                     <TextBlock Text="FONTE · MICROFONE PRINCIPAL" FontSize="12" FontWeight="SemiBold" Foreground="#ffdc00"/>
                     <TextBlock Text="Ajuste a entrada e o ganho pré-mix." Foreground="#808080" FontSize="11" Margin="0,2,0,0"/>
                 </StackPanel>
-                <Button Grid.Column="1" Content="Atualizar dispositivos" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                <Button Content="Atualizar dispositivos" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
             </Grid>
 
             <!-- Input Device Card -->

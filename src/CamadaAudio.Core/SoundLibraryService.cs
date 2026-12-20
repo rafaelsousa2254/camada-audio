@@ -20,6 +20,7 @@ public sealed class SoundLibraryService
 {
     private readonly string _root;
     private readonly string _manifest;
+    private readonly object _sync = new();
     private readonly JsonSerializerOptions _jsonOptions = new() { WriteIndented = true };
     public List<SoundEntry> Sounds { get; private set; } = [];
     public List<string> Categories { get; private set; } = ["Geral"];
@@ -34,7 +35,7 @@ public sealed class SoundLibraryService
 
     public void CreateCategory(string name)
     {
-        var safe = SafeName(name);
+        var safe = SanitizeCategory(name);
         if (safe.Length == 0) throw new ArgumentException("Informe um nome de categoria.", nameof(name));
         if (!Categories.Contains(safe, StringComparer.OrdinalIgnoreCase)) Categories.Add(safe);
         Directory.CreateDirectory(Path.Combine(_root, safe));
@@ -43,15 +44,21 @@ public sealed class SoundLibraryService
 
     public IReadOnlyList<SoundEntry> Import(IEnumerable<string> files, string category = "Geral")
     {
-        CreateCategory(category);
-        var imported = new List<SoundEntry>();
+        category = SanitizeCategory(category);
+        if (category.Length == 0) category = "Geral";
+        var validated = new List<(string Source, string Extension, string Name)>();
         foreach (var source in files)
         {
             var extension = Path.GetExtension(source).ToLowerInvariant();
             if (extension is not (".wav" or ".mp3" or ".ogg" or ".flac"))
                 throw new NotSupportedException($"Formato não suportado: {extension}");
             if (!File.Exists(source)) throw new FileNotFoundException("Arquivo de áudio não encontrado.", source);
-            var name = Path.GetFileNameWithoutExtension(source);
+            validated.Add((source, extension, Path.GetFileNameWithoutExtension(source)));
+        }
+        CreateCategory(category);
+        var imported = new List<SoundEntry>(validated.Count);
+        foreach (var (source, extension, name) in validated)
+        {
             var storedPath = Path.Combine(_root, category, $"{Guid.NewGuid():N}{extension}");
             File.Copy(source, storedPath);
             var entry = new SoundEntry { Name = name, Category = category, FilePath = storedPath };
@@ -65,7 +72,7 @@ public sealed class SoundLibraryService
     public void Rename(Guid id, string name)
     {
         var entry = Find(id);
-        var safe = SafeName(name);
+        var safe = SanitizeCategory(name);
         if (safe.Length == 0) throw new ArgumentException("Informe um nome para o áudio.", nameof(name));
         var extension = Path.GetExtension(entry.FilePath);
         var newPath = Path.Combine(_root, entry.Category, $"{safe}{extension}");
@@ -83,7 +90,7 @@ public sealed class SoundLibraryService
     {
         var entry = Find(id);
         CreateCategory(category);
-        var safeCategory = SafeName(category);
+        var safeCategory = SanitizeCategory(category);
         if (string.Equals(entry.Category, safeCategory, StringComparison.OrdinalIgnoreCase)) return;
         var newPath = Path.Combine(_root, safeCategory, Path.GetFileName(entry.FilePath));
         if (File.Exists(newPath)) newPath = Path.Combine(_root, safeCategory, $"{entry.Id:N}{Path.GetExtension(entry.FilePath)}");
@@ -103,21 +110,59 @@ public sealed class SoundLibraryService
 
     public void Save()
     {
-        Directory.CreateDirectory(_root);
-        File.WriteAllText(_manifest, JsonSerializer.Serialize(new LibraryData(Sounds, Categories), _jsonOptions));
+        lock (_sync)
+        {
+            Directory.CreateDirectory(_root);
+            var json = JsonSerializer.Serialize(new LibraryData(Sounds, Categories), _jsonOptions);
+            File.WriteAllText(_manifest, json);
+        }
     }
 
     private void Load()
     {
-        if (!File.Exists(_manifest)) { CreateCategory("Geral"); return; }
-        try
+        lock (_sync)
         {
-            var data = JsonSerializer.Deserialize<LibraryData>(File.ReadAllText(_manifest));
-            if (data is null) return;
-            Sounds = data.Sounds.Where(x => File.Exists(x.FilePath)).ToList();
-            Categories = data.Categories.Count == 0 ? ["Geral"] : data.Categories;
+            if (!File.Exists(_manifest)) { CreateCategory("Geral"); return; }
+            try
+            {
+                var data = JsonSerializer.Deserialize<LibraryData>(File.ReadAllText(_manifest));
+                if (data is null || data.Sounds is null || data.Categories is null) { QuarantineCorrupt(); return; }
+                Sounds = [];
+                foreach (var entry in data.Sounds)
+                {
+                    if (entry is null || string.IsNullOrEmpty(entry.FilePath) || !File.Exists(entry.FilePath)) continue;
+                    var safe = string.IsNullOrWhiteSpace(entry.Category) ? string.Empty : SanitizeCategory(entry.Category);
+                    entry.Category = safe.Length == 0 ? "Geral" : safe;
+                    Sounds.Add(entry);
+                }
+                Categories = LoadCategories(data.Categories);
+            }
+            catch (Exception ex) when (ex is JsonException or IOException)
+            {
+                QuarantineCorrupt();
+            }
         }
-        catch (JsonException) { Sounds = []; Categories = ["Geral"]; }
+    }
+
+    private List<string> LoadCategories(List<string> categories)
+    {
+        var loaded = new List<string>();
+        foreach (var category in categories)
+        {
+            var safe = string.IsNullOrWhiteSpace(category) ? string.Empty : SanitizeCategory(category);
+            if (safe.Length > 0 && !loaded.Contains(safe, StringComparer.OrdinalIgnoreCase)) loaded.Add(safe);
+        }
+        return loaded.Count == 0 ? ["Geral"] : loaded;
+    }
+
+    private void QuarantineCorrupt()
+    {
+        Sounds = [];
+        Categories = ["Geral"];
+        if (!File.Exists(_manifest)) return;
+        try { File.Move(_manifest, $"{_manifest}.corrupt", true); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 
     private SoundEntry Find(Guid id) => Sounds.FirstOrDefault(x => x.Id == id)
@@ -129,8 +174,6 @@ public sealed class SoundLibraryService
         var safe = new string(value.Trim().Where(c => !invalid.Contains(c)).ToArray()).Trim().TrimEnd('.');
         return safe.Length > 80 ? safe[..80] : safe;
     }
-
-    private static string SafeName(string value) => SanitizeCategory(value);
 
     private sealed record LibraryData(List<SoundEntry> Sounds, List<string> Categories);
 }
