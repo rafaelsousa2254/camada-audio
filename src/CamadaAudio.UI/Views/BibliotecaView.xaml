@@ -15,6 +15,23 @@
             <Setter Property="Foreground" Value="#808080"/>
             <Setter Property="FontSize" Value="11"/>
         </Style>
+        <Style x:Key="SoundListItem" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
     <Grid>
@@ -45,78 +62,83 @@
         </Border>
 
         <Grid Grid.Row="1">
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
-                <ItemsControl ItemsSource="{Binding Sounds}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border Style="{DynamicResource GlassCard}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="2*"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
+            <ListBox ItemsSource="{Binding Sounds}"
+                     Background="Transparent" BorderThickness="0" Padding="0"
+                     ItemContainerStyle="{StaticResource SoundListItem}"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                     ScrollViewer.CanContentScroll="True"
+                     VirtualizingStackPanel.IsVirtualizing="True"
+                     VirtualizingPanel.VirtualizationMode="Recycling">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{DynamicResource GlassCard}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
 
-                                    <TextBox Grid.Column="0" Style="{StaticResource DarkTextBox}"
-                                             Text="{Binding Name, UpdateSourceTrigger=LostFocus}"/>
-                                    <ComboBox Grid.Column="1" IsEditable="True" Margin="12,0" VerticalAlignment="Center"
-                                              ItemsSource="{Binding DataContext.Categories, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                              SelectedItem="{Binding Category, UpdateSourceTrigger=PropertyChanged}"/>
-                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="Atalho" Style="{StaticResource MutedLabel}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                        <TextBox Width="90" Style="{StaticResource DarkTextBox}"
-                                                 Text="{Binding Hotkey, UpdateSourceTrigger=PropertyChanged}"/>
-                                    </StackPanel>
-                                    <Button Grid.Column="3" Content="▶ Play" Margin="10,0,0,0"
-                                            Command="{Binding DataContext.PlaySoundCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}" Style="{DynamicResource SecondaryButton}"/>
-                                    <Button Grid.Column="4" Content="■ Stop" Margin="8,0,0,0"
-                                            Command="{Binding DataContext.StopSoundCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}" Style="{DynamicResource SecondaryButton}"/>
-                                    <Button Grid.Column="5" Content="Remover" Margin="8,0,0,0"
-                                            Command="{Binding DataContext.RemoveSoundCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}" Style="{DynamicResource SecondaryButton}"/>
+                                <TextBox Grid.Column="0" Style="{StaticResource DarkTextBox}"
+                                         Text="{Binding Name, UpdateSourceTrigger=LostFocus}"/>
+                                <ComboBox Grid.Column="1" IsEditable="True" Margin="12,0" VerticalAlignment="Center"
+                                          ItemsSource="{Binding DataContext.Categories, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          SelectedItem="{Binding Category, UpdateSourceTrigger=PropertyChanged}"/>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Atalho" Style="{StaticResource MutedLabel}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBox Width="90" Style="{StaticResource DarkTextBox}"
+                                             Text="{Binding Hotkey, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <Button Grid.Column="3" Content="▶ Play" Margin="10,0,0,0"
+                                        Command="{Binding DataContext.PlaySoundCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" Style="{DynamicResource SecondaryButton}"/>
+                                <Button Grid.Column="4" Content="■ Stop" Margin="8,0,0,0"
+                                        Command="{Binding DataContext.StopSoundCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" Style="{DynamicResource SecondaryButton}"/>
+                                <Button Grid.Column="5" Content="Remover" Margin="8,0,0,0"
+                                        Command="{Binding DataContext.RemoveSoundCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" Style="{DynamicResource SecondaryButton}"/>
 
-                                    <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal"
-                                                VerticalAlignment="Center" Margin="0,14,0,0">
-                                        <TextBlock Text="VOLUME" Style="{StaticResource MutedLabel}" VerticalAlignment="Center"/>
-                                        <Slider Width="180" Minimum="0" Maximum="1" Margin="10,0"
-                                                Value="{Binding Volume, UpdateSourceTrigger=PropertyChanged}"/>
-                                        <TextBlock Text="{Binding Volume, StringFormat={}{0:P0}}" Foreground="#ffdc00"
-                                                   FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Width="40"/>
-                                    </StackPanel>
-                                    <CheckBox Grid.Row="1" Grid.Column="2" Content="Roteado Monitor" Margin="12,14,0,0"
-                                              IsChecked="{Binding RouteMonitor}" Foreground="#F0F0F0" VerticalAlignment="Center"/>
-                                    <CheckBox Grid.Row="1" Grid.Column="3" Content="Roteado Transmissão" Margin="12,14,0,0"
-                                              IsChecked="{Binding RouteTransmission}" Foreground="#F0F0F0" VerticalAlignment="Center"/>
-                                    <CheckBox Grid.Row="1" Grid.Column="4" Content="Loop" Margin="12,14,0,0"
-                                              IsChecked="{Binding Loop}" Foreground="#F0F0F0" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Row="1" Grid.Column="5" Margin="12,14,0,0" VerticalAlignment="Center">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Text" Value=""/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsPlaying}" Value="True">
-                                                        <Setter Property="Text" Value="● tocando"/>
-                                                        <Setter Property="Foreground" Value="#ffdc00"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
+                                <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal"
+                                            VerticalAlignment="Center" Margin="0,14,0,0">
+                                    <TextBlock Text="VOLUME" Style="{StaticResource MutedLabel}" VerticalAlignment="Center"/>
+                                    <Slider Width="180" Minimum="0" Maximum="1" Margin="10,0"
+                                            Value="{Binding Volume, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <TextBlock Text="{Binding Volume, StringFormat={}{0:P0}}" Foreground="#ffdc00"
+                                               FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Width="40"/>
+                                </StackPanel>
+                                <CheckBox Grid.Row="1" Grid.Column="2" Content="Roteado Monitor" Margin="12,14,0,0"
+                                          IsChecked="{Binding RouteMonitor}" Foreground="#F0F0F0" VerticalAlignment="Center"/>
+                                <CheckBox Grid.Row="1" Grid.Column="3" Content="Roteado Transmissão" Margin="12,14,0,0"
+                                          IsChecked="{Binding RouteTransmission}" Foreground="#F0F0F0" VerticalAlignment="Center"/>
+                                <CheckBox Grid.Row="1" Grid.Column="4" Content="Loop" Margin="12,14,0,0"
+                                          IsChecked="{Binding Loop}" Foreground="#F0F0F0" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Row="1" Grid.Column="5" Margin="12,14,0,0" VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value=""/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                                    <Setter Property="Text" Value="● tocando"/>
+                                                    <Setter Property="Foreground" Value="#ffdc00"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
 
             <Border Background="#1C1C1C" BorderBrush="#40808080" BorderThickness="1" CornerRadius="14"
                     HorizontalAlignment="Center" VerticalAlignment="Center" Padding="32,26">

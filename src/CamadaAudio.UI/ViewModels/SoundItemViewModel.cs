@@ -30,8 +30,24 @@ public sealed class SoundItemViewModel : INotifyPropertyChanged, IDisposable
         set
         {
             if (Entry.Name == value) return;
-            try { _owner.Playback.StopSound(Id); _owner.Library.Rename(Entry.Id, value); OnChanged(); }
-            catch (Exception ex) { _owner.SetNotice($"Não foi possível renomear: {ex.Message}"); }
+            _ = RenameAsync(value);
+        }
+    }
+    private async Task RenameAsync(string name)
+    {
+        try
+        {
+            _owner.Playback.StopSound(Id);
+            await Task.Run(() => _owner.Library.Rename(Entry.Id, name));
+            Application.Current?.Dispatcher.BeginInvoke(() => OnChanged());
+        }
+        catch (Exception ex)
+        {
+            Application.Current?.Dispatcher.BeginInvoke(() =>
+            {
+                _owner.SetNotice($"Não foi possível renomear: {ex.Message}");
+                OnChanged();
+            });
         }
     }
     public string Category

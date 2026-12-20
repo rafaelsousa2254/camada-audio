@@ -51,7 +51,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         PlaySoundCommand = new RelayCommand(p => PlaySound(p as SoundItemViewModel));
         StopSoundCommand = new RelayCommand(p => StopSound(p as SoundItemViewModel));
         StopAllCommand = new RelayCommand(_ => StopAllSounds());
-        RemoveSoundCommand = new RelayCommand(p => RemoveSound(p as SoundItemViewModel));
+        RemoveSoundCommand = new RelayCommand(async p => await RemoveSoundAsync(p as SoundItemViewModel));
         _playbackTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
         _playbackTimer.Tick += (_, _) =>
         {
@@ -263,7 +263,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         catch (Exception ex) { SetNotice($"Não foi possível parar os áudios: {ex.Message}"); }
     }
 
-    private void RemoveSound(SoundItemViewModel? item)
+    private async Task RemoveSoundAsync(SoundItemViewModel? item)
     {
         if (item is null) return;
         var name = item.Name;
@@ -273,9 +273,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         try
         {
             Playback.StopSound(item.Id);
-            Library.Remove(item.Id);
-            item.Dispose();
-            Sounds.Remove(item);
+            await Task.Run(() =>
+            {
+                Library.Remove(item.Id);
+                item.Dispose();
+            });
+            Application.Current?.Dispatcher.Invoke(() => Sounds.Remove(item));
             SetNotice($"\"{name}\" removido da biblioteca.");
         }
         catch (Exception ex) { SetNotice($"Não foi possível remover: {ex.Message}"); }
