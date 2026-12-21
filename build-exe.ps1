@@ -1,4 +1,4 @@
-# Gera CamadaAudio.exe self-contained single-file.
+﻿# Gera CamadaAudio.exe self-contained single-file.
 # Não exige .NET instalado na máquina alvo; na 1ª execução extrai o runtime para %TEMP%\.net e inicia.
 # Uso: powershell -ExecutionPolicy Bypass -File build-exe.ps1
 $ErrorActionPreference = 'Stop'

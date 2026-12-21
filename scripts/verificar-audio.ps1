@@ -1,4 +1,4 @@
-# Verifica dispositivos de áudio e drivers necessários para o CamadaAudio.
+﻿# Verifica dispositivos de áudio e drivers necessários para o CamadaAudio.
 # Uso: powershell -ExecutionPolicy Bypass -File scripts\verificar-audio.ps1
 $ErrorActionPreference = 'SilentlyContinue'
 

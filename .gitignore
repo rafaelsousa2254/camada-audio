@@ -3,3 +3,7 @@
 .cli/
 dist/
 dist2/
+.vs/
+TestResults/
+*.user
+*.suo

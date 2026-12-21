@@ -2,7 +2,7 @@
 
 Aplicativo desktop para Windows, com WPF/.NET 11 e NAudio 2.2.1 (MIT). O projeto permanece isolado nesta pasta.
 
-## Etapa atual: 3 de 8
+## Etapa atual: 4 de 8
 
 A captura do microfone alimenta dois barramentos WASAPI independentes:
 
@@ -36,8 +36,8 @@ VB-CABLE é um driver de terceiros. Sua instalação exige privilégio de admini
 
 1. Estrutura WPF, identidade visual e shell da mesa (concluída).
 2. Enumerar dispositivos WASAPI e implementar captura/reprodução real de microfone (concluída).
-3. Barramentos Monitor e Transmissão com volumes, mute, medidores, saídas e roteamento independentes (concluída nesta etapa).
-4. Soundboard e reprodução simultânea com destinos e volumes por som.
+3. Barramentos Monitor e Transmissão com volumes, mute, medidores, saídas e roteamento independentes (concluída).
+4. Soundboard e reprodução simultânea com destinos e volumes por som (concluída nesta etapa).
 5. Captura por processo quando suportada pelo Windows, sem dependência de API interna do Spotify.
 6. Pipeline de voz e processadores modulares, avaliando bibliotecas gratuitas compatíveis.
 7. Perfis e persistência SQLite; atalhos e demais recursos selecionados.
