@@ -15,4 +15,6 @@ $exe = Join-Path $out 'CamadaAudio.exe'
 if (Test-Path $exe) { Remove-Item $exe -Force }
 if (-not (Test-Path $published)) { throw "esperava $published" }
 Rename-Item $published $exe
-Write-Host "OK: $exe ($([math]::Round((Get-Item $exe).Length/1MB,1)) MB)"
+$rootExe = Join-Path $root 'CamadaAudio.exe'
+Copy-Item $exe $rootExe -Force
+Write-Host "OK: $rootExe ($([math]::Round((Get-Item $rootExe).Length/1MB,1)) MB)"

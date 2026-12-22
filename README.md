@@ -43,10 +43,32 @@ VB-CABLE é um driver de terceiros. Sua instalação exige privilégio de admini
 7. Perfis e persistência SQLite; atalhos e demais recursos selecionados.
 8. Validação, otimização e empacotamento.
 
+## Estrutura atual
+
+```text
+src/
+  CamadaAudio.Core/       Controles e serviços independentes da interface
+  CamadaAudio.UI/
+    Audio/                Captura do microfone e reprodução da biblioteca
+    Converters/           Conversores de binding WPF
+    Models/               Modelos de dispositivos de áudio
+    ViewModels/           Estado e comandos da aplicação
+    Views/                Telas WPF, incluindo a biblioteca
+    App.xaml              Paleta e estilos globais
+    MainWindow.xaml       Shell, navegação e mesa de som
+tests/
+  CamadaAudio.Tests/      Testes dos serviços e controles do Core
+scripts/                  Verificações auxiliares
+```
+
+O motor de captura e roteamento está em `CamadaAudio.UI/Audio` neste estágio. A separação em projetos e módulos adicionais fica para quando os recursos planejados forem implementados.
+
 ## Arquitetura prevista
 
 `CamadaAudio.Core`, `CamadaAudio.AudioEngine`, `CamadaAudio.AudioDevices`, `CamadaAudio.AudioRouting`, `CamadaAudio.Soundboard`, `CamadaAudio.VoiceEffects`, `CamadaAudio.SpotifyCapture`, `CamadaAudio.Profiles`, `CamadaAudio.Settings` e `CamadaAudio.UI`. Os módulos serão separados quando a implementação de cada etapa os justificar, mantendo contratos independentes.
 
 ## Compilar
 
-No Windows com .NET 11 SDK: `dotnet build src/CamadaAudio.UI/CamadaAudio.UI.csproj`
+No Windows com .NET 11 SDK: `dotnet build src/CamadaAudio.UI/CamadaAudio.UI.csproj`.
+
+Para gerar um executável auto-contido, execute `powershell -ExecutionPolicy Bypass -File .\build-exe.ps1`. O script publica em `dist/` e copia o aplicativo como `CamadaAudio.exe` para a raiz do projeto. O executável é ignorado pelo Git por exceder o limite de tamanho de arquivo do GitHub; gere-o localmente em cada máquina.

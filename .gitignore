@@ -3,6 +3,7 @@
 .cli/
 dist/
 dist2/
+/CamadaAudio.exe
 .vs/
 TestResults/
 *.user

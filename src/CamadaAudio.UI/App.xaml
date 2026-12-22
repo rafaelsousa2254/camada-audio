@@ -9,23 +9,23 @@
         <converters:PercentToScaleConverter x:Key="PercentToScale"/>
 
         <!-- ===================== PALETA · CONSOLE ESCURO ===================== -->
-        <SolidColorBrush x:Key="BgBrush" Color="#0A0B0D"/>
-        <SolidColorBrush x:Key="RailBrush" Color="#0E1013"/>
-        <SolidColorBrush x:Key="PanelBrush" Color="#14171C"/>
-        <SolidColorBrush x:Key="PanelAltBrush" Color="#1A1E25"/>
+        <SolidColorBrush x:Key="BgBrush" Color="#090B12"/>
+        <SolidColorBrush x:Key="RailBrush" Color="#0D101A"/>
+        <SolidColorBrush x:Key="PanelBrush" Color="#121725"/>
+        <SolidColorBrush x:Key="PanelAltBrush" Color="#192033"/>
         <SolidColorBrush x:Key="WellBrush" Color="#08090B"/>
-        <SolidColorBrush x:Key="LineBrush" Color="#262B33"/>
-        <SolidColorBrush x:Key="LineStrongBrush" Color="#3A4048"/>
+        <SolidColorBrush x:Key="LineBrush" Color="#232B3D"/>
+        <SolidColorBrush x:Key="LineStrongBrush" Color="#35415B"/>
         <SolidColorBrush x:Key="TextBrush" Color="#E9ECF1"/>
         <SolidColorBrush x:Key="MutedBrush" Color="#79808D"/>
-        <SolidColorBrush x:Key="AccentBrush" Color="#FFD400"/>
-        <SolidColorBrush x:Key="AccentDimBrush" Color="#3A3208"/>
-        <SolidColorBrush x:Key="CyanBrush" Color="#2FE0C8"/>
-        <SolidColorBrush x:Key="GreenBrush" Color="#5BD97C"/>
-        <SolidColorBrush x:Key="PurpleBrush" Color="#A78BFA"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#9B6DFF"/>
+        <SolidColorBrush x:Key="AccentDimBrush" Color="#261B49"/>
+        <SolidColorBrush x:Key="CyanBrush" Color="#42B8FF"/>
+        <SolidColorBrush x:Key="GreenBrush" Color="#19D889"/>
+        <SolidColorBrush x:Key="PurpleBrush" Color="#9B6DFF"/>
         <SolidColorBrush x:Key="RedBrush" Color="#FF4D4F"/>
         <SolidColorBrush x:Key="RedDimBrush" Color="#3A1416"/>
-        <SolidColorBrush x:Key="HeaderInkBrush" Color="#0A0B0D"/>
+        <SolidColorBrush x:Key="HeaderInkBrush" Color="#FFFFFF"/>
 
         <!-- ===================== RÓTULOS ===================== -->
         <Style x:Key="SectionLabel" TargetType="TextBlock">
@@ -58,10 +58,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#FFE44D"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#B28CFF"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#E5BE00"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#8052E6"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.4"/>
@@ -317,11 +317,11 @@
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsHighlighted" Value="True">
                                             <Setter TargetName="ItemSurface" Property="Background" Value="#1C2028"/>
-                                            <Setter Property="Foreground" Value="#FFE44D"/>
+                                            <Setter Property="Foreground" Value="#B28CFF"/>
                                         </Trigger>
                                         <Trigger Property="IsSelected" Value="True">
                                             <Setter TargetName="ItemSurface" Property="Background" Value="#2A2408"/>
-                                            <Setter Property="Foreground" Value="#FFD400"/>
+                                            <Setter Property="Foreground" Value="#9B6DFF"/>
                                         </Trigger>
                                         <Trigger Property="IsEnabled" Value="False">
                                             <Setter Property="Foreground" Value="#5C636E"/>
