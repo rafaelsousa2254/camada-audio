@@ -93,11 +93,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     }
     public bool IsMesaView => CurrentView == "Mesa";
     public bool IsBibliotecaView => CurrentView == "Biblioteca";
-    public string ViewTitle => IsBibliotecaView ? "BIBLIOTECA · SOUNDBOARD" : "MESA DE SOM · GLASSORPHISM";
-    public string ViewSubtitle => IsBibliotecaView ? "Organize, roteie e dispare seus áudios." : "Seu áudio, em camadas fluidas.";
+    public string ViewTitle => IsBibliotecaView ? "BIBLIOTECA · SOUNDBOARD" : "MESA DE SOM · CONSOLE";
+    public string ViewSubtitle => IsBibliotecaView ? "Organize, roteie e dispare seus áudios." : "Do microfone até a transmissão, em tempo real.";
     public string ViewDescription => IsBibliotecaView
         ? "Importe arquivos e defina destinos, volume e loop por som."
-        : "Roteie o microfone separadamente para monitor e transmissão.";
+        : "Monitor e Transmissão operam com volume, mute e medidor independentes.";
     public string ImportCategory { get => _importCategory; set { _importCategory = value; OnChanged(); } }
     public string? MonitorOutputId => SelectedMonitorOutput?.Id;
     public string? TransmissionOutputId => SelectedTransmissionOutput?.Id;
@@ -148,7 +148,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             SelectedInput = Inputs.FirstOrDefault(x => x.Id == SelectedInput?.Id) ?? Inputs.FirstOrDefault();
             SelectedMonitorOutput = Outputs.FirstOrDefault(x => x.Id == SelectedMonitorOutput?.Id) ?? Outputs.FirstOrDefault();
             SelectedTransmissionOutput = Outputs.FirstOrDefault(x => x.Id == SelectedTransmissionOutput?.Id)
-                ?? Outputs.FirstOrDefault(x => x.Name.Contains("CABLE Input", StringComparison.OrdinalIgnoreCase));
+                ?? Outputs.FirstOrDefault(x => x.Name.Contains("CABLE Input", StringComparison.OrdinalIgnoreCase))
+                ?? Outputs.FirstOrDefault();
             Status = Inputs.Count == 0 || Outputs.Count == 0 ? "Dispositivo não encontrado" : "Dispositivos prontos";
             StatusDetail = $"{Inputs.Count} entrada(s) e {Outputs.Count} saída(s) WASAPI ativa(s).";
             ToastMessage = StatusDetail;

@@ -2,296 +2,43 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:CamadaAudio.UI.Views"
-        Title="Camada Audio · Estúdio" Height="900" Width="1380" MinHeight="700" MinWidth="1050"
-        Background="#151515" Foreground="#F0F0F0" FontFamily="Segoe UI" Closing="Window_Closing">
-    <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
-
-        <!-- Nav Button Style with Hover State -->
-        <Style x:Key="NavButton" TargetType="Button">
-            <Setter Property="Foreground" Value="#C0C0C0"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="14,12"/>
-            <Setter Property="HorizontalContentAlignment" Value="Left"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#26ffdc00"/>
-                                <Setter Property="Foreground" Value="#ffdc00"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Primary Action Button with Hover -->
-        <Style x:Key="PrimaryButton" TargetType="Button">
-            <Setter Property="Background" Value="#ffdc00"/>
-            <Setter Property="Foreground" Value="#151515"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="16,10"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#e5c500"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Secondary Button with Hover -->
-        <Style x:Key="SecondaryButton" TargetType="Button">
-            <Setter Property="Background" Value="#1E1C1C"/>
-            <Setter Property="Foreground" Value="#F0F0F0"/>
-            <Setter Property="BorderBrush" Value="#808080"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="14,9"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#2A2828"/>
-                                <Setter Property="BorderBrush" Value="#ffdc00"/>
-                                <Setter Property="Foreground" Value="#ffdc00"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Glass Card Style -->
-        <Style x:Key="GlassCard" TargetType="Border">
-            <Setter Property="Background" Value="#1C1C1C"/>
-            <Setter Property="BorderBrush" Value="#40808080"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="14"/>
-            <Setter Property="Padding" Value="18"/>
-            <Setter Property="Margin" Value="0,0,0,14"/>
-        </Style>
-
-        <ControlTemplate x:Key="ComboBoxDarkTemplate" TargetType="ComboBox">
-            <Grid x:Name="templateRoot">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <Border Grid.ColumnSpan="2" Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="4"/>
-                <ToggleButton x:Name="toggleButton" Grid.ColumnSpan="2" Focusable="False" IsTabStop="False"
-                              ClickMode="Press"
-                              IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
-                    <ToggleButton.Template>
-                        <ControlTemplate TargetType="ToggleButton">
-                            <Border Background="Transparent" BorderThickness="0">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="20"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Path x:Name="Arrow" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                          Data="F1M0,0L2.667,2.66665 5.3334,0 5.3334,-1.78168 2.6667,0.88501 0,-1.78168 0,0z"
-                                          Fill="#F0F0F0"/>
-                                </Grid>
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Arrow" Property="Fill" Value="#ffdc00"/>
-                                </Trigger>
-                                <Trigger Property="IsPressed" Value="True">
-                                    <Setter TargetName="Arrow" Property="Fill" Value="#ffdc00"/>
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </ToggleButton.Template>
-                </ToggleButton>
-                <ContentPresenter x:Name="contentPresenter" Grid.Column="0" Margin="{TemplateBinding Padding}"
-                                  Content="{TemplateBinding SelectionBoxItem}"
-                                  ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                  ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
-                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                  IsHitTestVisible="False"/>
-                <Popup x:Name="PART_Popup" Grid.ColumnSpan="2" Placement="Bottom" AllowsTransparency="True"
-                       IsOpen="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
-                    <Border x:Name="DropDownBorder" Background="#181818" BorderBrush="#40808080" BorderThickness="1"
-                            CornerRadius="4" MinWidth="{TemplateBinding ActualWidth}"
-                            MaxHeight="{TemplateBinding MaxDropDownHeight}">
-                        <ScrollViewer x:Name="DropDownScrollViewer" VerticalScrollBarVisibility="Auto"
-                                      HorizontalScrollBarVisibility="Auto">
-                            <ItemsPresenter/>
-                        </ScrollViewer>
-                    </Border>
-                </Popup>
-            </Grid>
-            <ControlTemplate.Triggers>
-                <Trigger Property="IsEnabled" Value="False">
-                    <Setter TargetName="templateRoot" Property="Opacity" Value="0.56"/>
-                </Trigger>
-            </ControlTemplate.Triggers>
-        </ControlTemplate>
-
-        <ControlTemplate x:Key="ComboBoxDarkEditableTemplate" TargetType="ComboBox">
-            <Grid x:Name="templateRoot">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <Border Grid.ColumnSpan="2" Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="4"/>
-                <ToggleButton x:Name="toggleButton" Grid.ColumnSpan="2" Focusable="False" IsTabStop="False"
-                              ClickMode="Press"
-                              IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
-                    <ToggleButton.Template>
-                        <ControlTemplate TargetType="ToggleButton">
-                            <Border Background="Transparent" BorderThickness="0">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="20"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Path x:Name="Arrow" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                          Data="F1M0,0L2.667,2.66665 5.3334,0 5.3334,-1.78168 2.6667,0.88501 0,-1.78168 0,0z"
-                                          Fill="#F0F0F0"/>
-                                </Grid>
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Arrow" Property="Fill" Value="#ffdc00"/>
-                                </Trigger>
-                                <Trigger Property="IsPressed" Value="True">
-                                    <Setter TargetName="Arrow" Property="Fill" Value="#ffdc00"/>
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </ToggleButton.Template>
-                </ToggleButton>
-                <Border x:Name="editableBorder" Grid.Column="0" Background="Transparent"
-                        Margin="{TemplateBinding BorderThickness}">
-                    <TextBox x:Name="PART_EditableTextBox" Margin="{TemplateBinding Padding}"
-                             Background="Transparent" BorderThickness="0" Padding="0"
-                             Foreground="{TemplateBinding Foreground}" CaretBrush="#ffdc00"
-                             HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                             VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
-                </Border>
-                <Popup x:Name="PART_Popup" Grid.ColumnSpan="2" Placement="Bottom" AllowsTransparency="True"
-                       IsOpen="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
-                    <Border x:Name="DropDownBorder" Background="#181818" BorderBrush="#40808080" BorderThickness="1"
-                            CornerRadius="4" MinWidth="{TemplateBinding ActualWidth}"
-                            MaxHeight="{TemplateBinding MaxDropDownHeight}">
-                        <ScrollViewer x:Name="DropDownScrollViewer" VerticalScrollBarVisibility="Auto"
-                                      HorizontalScrollBarVisibility="Auto">
-                            <ItemsPresenter/>
-                        </ScrollViewer>
-                    </Border>
-                </Popup>
-            </Grid>
-            <ControlTemplate.Triggers>
-                <Trigger Property="IsEnabled" Value="False">
-                    <Setter TargetName="templateRoot" Property="Opacity" Value="0.56"/>
-                </Trigger>
-            </ControlTemplate.Triggers>
-        </ControlTemplate>
-
-        <Style TargetType="ComboBox">
-            <Setter Property="Background" Value="#181818"/>
-            <Setter Property="Foreground" Value="#F0F0F0"/>
-            <Setter Property="BorderBrush" Value="#808080"/>
-            <Setter Property="Padding" Value="10,8"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Template" Value="{StaticResource ComboBoxDarkTemplate}"/>
-            <Setter Property="ItemContainerStyle">
-                <Setter.Value>
-                    <Style TargetType="ComboBoxItem">
-                        <Setter Property="Background" Value="#1C1C1C"/>
-                        <Setter Property="Foreground" Value="#F0F0F0"/>
-                        <Setter Property="Padding" Value="10,6"/>
-                        <Setter Property="Margin" Value="0"/>
-                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                        <Setter Property="Template">
-                            <Setter.Value>
-                                <ControlTemplate TargetType="ComboBoxItem">
-                                    <Border x:Name="ItemSurface" Background="{TemplateBinding Background}"
-                                            Padding="{TemplateBinding Padding}" CornerRadius="6">
-                                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                                          VerticalAlignment="Center"/>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsHighlighted" Value="True">
-                                            <Setter TargetName="ItemSurface" Property="Background" Value="#26ffdc00"/>
-                                            <Setter Property="Foreground" Value="#ffdc00"/>
-                                        </Trigger>
-                                        <Trigger Property="IsSelected" Value="True">
-                                            <Setter TargetName="ItemSurface" Property="Background" Value="#26ffdc00"/>
-                                            <Setter Property="Foreground" Value="#ffdc00"/>
-                                        </Trigger>
-                                        <Trigger Property="IsEnabled" Value="False">
-                                            <Setter Property="Foreground" Value="#808080"/>
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Setter.Value>
-                        </Setter>
-                    </Style>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsEditable" Value="True">
-                    <Setter Property="Template" Value="{StaticResource ComboBoxDarkEditableTemplate}"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-    </Window.Resources>
+        Title="Camada Audio · Console" Height="880" Width="1400" MinHeight="740" MinWidth="1160"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI" UseLayoutRounding="True" Closing="Window_Closing">
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="230"/>
+            <ColumnDefinition Width="200"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Glass Sider v10 -->
-        <Border Background="#1C1C1C" BorderBrush="#40808080" BorderThickness="0,0,1,0" Padding="18,22">
-            <DockPanel>
+        <!-- ==================== RAIL LATERAL ==================== -->
+        <Border Grid.Column="0" Background="{StaticResource RailBrush}"
+                BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="12,16">
                 <StackPanel DockPanel.Dock="Top">
-                    <StackPanel Orientation="Horizontal" Margin="4,0,0,32">
-                        <Border Width="38" Height="38" CornerRadius="12" Background="#ffdc00">
-                            <TextBlock Text="C" FontSize="22" FontWeight="Bold" Foreground="#151515" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" Margin="6,0,0,26">
+                        <Border Width="34" Height="34" CornerRadius="8" Background="{StaticResource AccentBrush}">
+                            <TextBlock Text="C" FontSize="19" FontWeight="Bold"
+                                       Foreground="{StaticResource HeaderInkBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
-                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="CAMADA" FontSize="10" Foreground="#808080"/>
-                            <TextBlock Text="AUDIO v10" FontSize="16" FontWeight="Bold" Foreground="#ffdc00"/>
+                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="CAMADA" FontSize="9" Foreground="{StaticResource MutedBrush}"/>
+                            <TextBlock Text="AUDIO CONSOLE" FontSize="13" FontWeight="Bold"
+                                       Foreground="{StaticResource TextBrush}"/>
                         </StackPanel>
                     </StackPanel>
-                    <TextBlock Text="ESTÚDIO" FontSize="10" Foreground="#808080" Margin="12,0,0,10"/>
-                    <Button Content="◫   Mesa de som" Command="{Binding NavigateCommand}" CommandParameter="Mesa">
+
+                    <TextBlock Text="ESTÚDIO" Style="{StaticResource SectionLabel}" Margin="12,0,0,8"/>
+
+                    <Button Content="▙   Mesa de som" Command="{Binding NavigateCommand}" CommandParameter="Mesa">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource NavButton}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsMesaView}" Value="True">
-                                        <Setter Property="Background" Value="#26ffdc00"/>
-                                        <Setter Property="Foreground" Value="#ffdc00"/>
+                                        <Setter Property="Background" Value="#1B1E14"/>
+                                        <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -302,8 +49,8 @@
                             <Style TargetType="Button" BasedOn="{StaticResource NavButton}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsBibliotecaView}" Value="True">
-                                        <Setter Property="Background" Value="#26ffdc00"/>
-                                        <Setter Property="Foreground" Value="#ffdc00"/>
+                                        <Setter Property="Background" Value="#1B1E14"/>
+                                        <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -311,229 +58,717 @@
                     </Button>
                     <Button Style="{StaticResource NavButton}" Content="✦   Voz e efeitos" IsEnabled="False"/>
                     <Button Style="{StaticResource NavButton}" Content="▤   Perfis" IsEnabled="False"/>
+
+                    <Border Background="{StaticResource LineBrush}" Height="1" Margin="12,16,12,14"/>
+
+                    <TextBlock Text="SAÍDAS RÁPIDAS" Style="{StaticResource SectionLabel}" Margin="12,0,0,8"/>
+                    <StackPanel Margin="12,0,0,0">
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Monitor" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding MonitorVolume, StringFormat={}{0:P0}}"
+                                       FontSize="11" Foreground="{StaticResource CyanBrush}"
+                                       HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Transmissão" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding TransmissionVolume, StringFormat={}{0:P0}}"
+                                       FontSize="11" Foreground="{StaticResource GreenBrush}"
+                                       HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Ganho entrada" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding InputGain, StringFormat={}{0:0.#} dB}"
+                                       FontSize="11" Foreground="{StaticResource AccentBrush}"
+                                       HorizontalAlignment="Right"/>
+                        </Grid>
+                    </StackPanel>
                 </StackPanel>
 
-                <!-- Glass Liquid Footer inside Sider -->
-                <Border DockPanel.Dock="Bottom" Background="#221C1C1C" BorderBrush="#40808080" BorderThickness="1" CornerRadius="12" Padding="14">
+                <Border DockPanel.Dock="Bottom" Background="#12151A" BorderBrush="{StaticResource LineBrush}"
+                        BorderThickness="1" CornerRadius="8" Padding="12">
                     <StackPanel>
-                        <TextBlock Text="MOTOR DE ÁUDIO" FontSize="10" Foreground="#808080"/>
+                        <TextBlock Text="MOTOR DE ÁUDIO" Style="{StaticResource SectionLabel}"/>
                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                            <Ellipse Width="8" Height="8" Fill="#ffdc00"/>
-                            <TextBlock Text="  WASAPI · 2 Barramentos" FontSize="11" Foreground="#F0F0F0"/>
+                            <Ellipse Width="8" Height="8" VerticalAlignment="Center">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="#4A5058"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                                <Setter Property="Fill" Value="{StaticResource GreenBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                            <TextBlock Text="  WASAPI · 2 Barramentos" FontSize="11"
+                                       Foreground="{StaticResource TextBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <TextBlock Text="Expo glass effect ativo." TextWrapping="Wrap" FontSize="10" Foreground="#808080" Margin="0,6,0,0"/>
+                        <TextBlock Text="NAudio 2.2.1 · período 60 ms" FontSize="10"
+                                   Foreground="{StaticResource MutedBrush}" Margin="0,6,0,0"/>
                     </StackPanel>
                 </Border>
             </DockPanel>
         </Border>
 
-        <!-- Main Workspace Area -->
-        <Grid Grid.Column="1" Margin="30,24,30,24">
+        <!-- ==================== ÁREA DE TRABALHO ==================== -->
+        <Grid Grid.Column="1">
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- Top Header & Status Badge -->
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel>
-                    <TextBlock Text="{Binding ViewTitle}" Foreground="#808080" FontSize="11" FontWeight="SemiBold"/>
-                    <TextBlock Text="{Binding ViewSubtitle}" FontSize="28" FontWeight="Bold" Foreground="#F0F0F0" Margin="0,4,0,0"/>
-                    <TextBlock Text="{Binding ViewDescription}" Foreground="#808080" FontSize="13" Margin="0,4,0,0"/>
-                </StackPanel>
-                <Border Grid.Column="1" Background="#1C1C1C" BorderBrush="#40808080" BorderThickness="1" CornerRadius="10" Padding="14,10" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal">
-                        <Ellipse Width="8" Height="8" Fill="#ffdc00"/>
-                        <TextBlock Text="  WASAPI · NAudio 2.2.1" FontSize="12" Foreground="#F0F0F0"/>
-                    </StackPanel>
-                </Border>
-            </Grid>
-
-            <!-- Info Banner -->
-            <Border Grid.Row="1" Background="#1C1C1C" BorderBrush="#ffdc00" BorderThickness="1" CornerRadius="12" Padding="16,12" Margin="0,18,0,14"
-                    Visibility="{Binding IsMesaView, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <!-- ==================== BARRA SUPERIOR ==================== -->
+            <Border Grid.Row="0" Background="{StaticResource RailBrush}" BorderBrush="{StaticResource LineBrush}"
+                    BorderThickness="0,0,0,1" Padding="22,12">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="✦" Foreground="#ffdc00" FontSize="18" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="Modo Estúdio Pro · Barramentos Independentes" FontWeight="SemiBold" FontSize="13" Foreground="#ffdc00"/>
-                        <TextBlock Text="Monitor e Transmissão operam com ganho, volume e mutes isolados." Foreground="#808080" FontSize="11" Margin="0,2,0,0"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ViewTitle}" Style="{StaticResource SectionLabel}"/>
+                        <TextBlock Text="{Binding ViewSubtitle}" FontSize="17" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextBrush}" Margin="0,3,0,0"/>
+                        <TextBlock Text="{Binding ViewDescription}" FontSize="11"
+                                   Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0"/>
                     </StackPanel>
-                    <TextBlock Grid.Column="2" Text="v10.0" Foreground="#ffdc00" FontWeight="Bold" VerticalAlignment="Center"/>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Background="{StaticResource PanelAltBrush}" BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="1" CornerRadius="5" Padding="12,7">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="7" Height="7" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="  WASAPI · NAudio 2.2.1" FontSize="11"
+                                           Foreground="{StaticResource TextBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{StaticResource PanelAltBrush}" BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="1" CornerRadius="5" Padding="12,7" Margin="8,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="7" Height="7" VerticalAlignment="Center">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Fill" Value="#4A5058"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                                    <Setter Property="Fill" Value="{StaticResource GreenBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <TextBlock Text="{Binding RunLabel}" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextBrush}" Margin="8,0,0,0"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
                 </Grid>
             </Border>
 
-            <!-- Input Controls Header -->
-            <Grid Grid.Row="2" Margin="0,0,0,10" Visibility="{Binding IsMesaView, Converter={StaticResource BooleanToVisibilityConverter}}">
-                <StackPanel>
-                    <TextBlock Text="FONTE · MICROFONE PRINCIPAL" FontSize="12" FontWeight="SemiBold" Foreground="#ffdc00"/>
-                    <TextBlock Text="Ajuste a entrada e o ganho pré-mix." Foreground="#808080" FontSize="11" Margin="0,2,0,0"/>
-                </StackPanel>
-                <Button Content="Atualizar dispositivos" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            <!-- ==================== MESA DE SOM · CHANNEL STRIPS ==================== -->
+            <Grid Grid.Row="1" Margin="20,16,20,12"
+                  Visibility="{Binding IsMesaView, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="200"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*" MinWidth="200"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*" MinWidth="200"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="290"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- ===== STRIP 1 · ENTRADA ===== -->
+                <Border Grid.Column="0" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
+                        BorderThickness="1" CornerRadius="8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Background="{StaticResource PurpleBrush}" CornerRadius="7,7,0,0" Padding="14,8">
+                            <Grid>
+                                <TextBlock Text="ENTRADA" FontWeight="Bold" FontSize="12"
+                                           Foreground="{StaticResource HeaderInkBrush}"/>
+                                <TextBlock Text="1" HorizontalAlignment="Right" FontWeight="Bold" FontSize="11"
+                                           Foreground="{StaticResource HeaderInkBrush}" Opacity="0.55"/>
+                            </Grid>
+                        </Border>
+
+                        <Grid Grid.Row="1" Margin="14,12">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="DISPOSITIVO DE ENTRADA" Style="{StaticResource SectionLabel}"/>
+                            <ComboBox Grid.Row="1" Margin="0,6,0,0" ItemsSource="{Binding Inputs}"
+                                      SelectedItem="{Binding SelectedInput}"
+                                      IsEnabled="{Binding DeviceSelectionEnabled}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Grid Grid.Row="2" Margin="0,14,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="GANHO DE ENTRADA (DB)" Style="{StaticResource SectionLabel}"/>
+                                <TextBlock Grid.Column="1" Text="{Binding InputGain, StringFormat={}{0:0.#} dB}"
+                                           FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
+                            </Grid>
+
+                            <Grid Grid.Row="3" MinHeight="230" Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="34"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Slider Grid.Column="0" Style="{StaticResource Fader}" Tag="{StaticResource PurpleBrush}"
+                                        Minimum="-36" Maximum="12"
+                                        Value="{Binding InputGain, UpdateSourceTrigger=PropertyChanged}"
+                                        ToolTip="Ganho de entrada"/>
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                    <TextBlock Text="GANHO" Style="{StaticResource SectionLabel}"/>
+                                    <TextBlock Text="{Binding InputGain, StringFormat={}{0:0.#} dB}"
+                                               FontSize="24" FontWeight="SemiBold"
+                                               Foreground="{StaticResource AccentBrush}" Margin="0,2,0,0"/>
+                                    <TextBlock Text="+12 dB máx. · -36 dB mín." FontSize="10"
+                                               Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
+                                    <Border Background="{StaticResource LineBrush}" Height="1" Margin="0,14,0,12"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="8" Height="8" VerticalAlignment="Center">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="Fill" Value="#4A5058"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                                            <Setter Property="Fill" Value="{StaticResource GreenBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+                                        <TextBlock Text="{Binding RunLabel}" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextBrush}" Margin="8,0,0,0"
+                                                   VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+
+                            <Button Grid.Row="4" Content="↻  Atualizar dispositivos" Margin="0,14,0,0"
+                                    Command="{Binding RefreshCommand}" Style="{StaticResource GhostButton}"
+                                    HorizontalAlignment="Stretch"/>
+                        </Grid>
+
+                        <Border Grid.Row="2" Background="#101318" BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="0,1,0,0" CornerRadius="0,0,7,7" Padding="14,7">
+                            <Grid>
+                                <TextBlock Text="FONTE PRINCIPAL" Style="{StaticResource SectionLabel}" FontSize="9"/>
+                                <TextBlock Text="IN" HorizontalAlignment="Right" Style="{StaticResource SectionLabel}"
+                                           FontSize="9" Foreground="{StaticResource PurpleBrush}"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- ===== STRIP 2 · MONITOR ===== -->
+                <Border Grid.Column="2" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
+                        BorderThickness="1" CornerRadius="8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Background="{StaticResource CyanBrush}" CornerRadius="7,7,0,0" Padding="14,8">
+                            <Grid>
+                                <TextBlock Text="MONITOR" FontWeight="Bold" FontSize="12"
+                                           Foreground="{StaticResource HeaderInkBrush}"/>
+                                <TextBlock Text="2" HorizontalAlignment="Right" FontWeight="Bold" FontSize="11"
+                                           Foreground="{StaticResource HeaderInkBrush}" Opacity="0.55"/>
+                            </Grid>
+                        </Border>
+
+                        <Grid Grid.Row="1" Margin="14,12">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="DISPOSITIVO DE SAÍDA" Style="{StaticResource SectionLabel}"/>
+                            <ComboBox Grid.Row="1" Margin="0,6,0,0" ItemsSource="{Binding Outputs}"
+                                      SelectedItem="{Binding SelectedMonitorOutput}"
+                                      IsEnabled="{Binding DeviceSelectionEnabled}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Grid Grid.Row="2" Margin="0,14,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="VOLUME" Style="{StaticResource SectionLabel}"/>
+                                <TextBlock Grid.Column="1" Text="{Binding MonitorVolume, StringFormat={}{0:P0}}"
+                                           FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource CyanBrush}"/>
+                            </Grid>
+
+                            <Grid Grid.Row="3" MinHeight="230" Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="34"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="24"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="18"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Slider Grid.Column="0" Style="{StaticResource Fader}" Tag="{StaticResource CyanBrush}"
+                                        Minimum="0" Maximum="1"
+                                        Value="{Binding MonitorVolume, UpdateSourceTrigger=PropertyChanged}"
+                                        ToolTip="Volume do monitor"/>
+
+                                <Grid Grid.Column="2">
+                                    <Border Background="{StaticResource WellBrush}" BorderBrush="{StaticResource LineBrush}"
+                                            BorderThickness="1" CornerRadius="2"/>
+                                    <Border Margin="1" RenderTransformOrigin="0,1" CornerRadius="2">
+                                        <Border.RenderTransform>
+                                            <ScaleTransform ScaleY="{Binding MonitorLevel, Converter={StaticResource PercentToScale}}"/>
+                                        </Border.RenderTransform>
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
+                                                <GradientStop Color="#1E8F5A" Offset="0"/>
+                                                <GradientStop Color="#5BD97C" Offset="0.55"/>
+                                                <GradientStop Color="#FFD400" Offset="0.85"/>
+                                                <GradientStop Color="#FF4D4F" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                </Grid>
+
+                                <Grid Grid.Column="4">
+                                    <TextBlock Text="100" Style="{StaticResource ScaleLabel}" VerticalAlignment="Top"/>
+                                    <TextBlock Text="50" Style="{StaticResource ScaleLabel}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="0" Style="{StaticResource ScaleLabel}" VerticalAlignment="Bottom"/>
+                                </Grid>
+
+                                <StackPanel Grid.Column="6" VerticalAlignment="Center">
+                                    <TextBlock Text="NÍVEL DE SAÍDA" Style="{StaticResource SectionLabel}"/>
+                                    <TextBlock Text="{Binding MonitorLevel, StringFormat={}{0:0}%}"
+                                               FontSize="24" FontWeight="SemiBold"
+                                               Foreground="{StaticResource CyanBrush}" Margin="0,2,0,0"/>
+                                    <Border Background="{StaticResource LineBrush}" Height="1" Margin="0,14,0,12"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="8" Height="8" VerticalAlignment="Center">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="Fill" Value="#4A5058"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                                            <Setter Property="Fill" Value="{StaticResource GreenBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+                                        <TextBlock Text="{Binding RunLabel}" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextBrush}" Margin="8,0,0,0"
+                                                   VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Grid.Row="4" Margin="0,14,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Grid.Column="0" Style="{StaticResource MuteCheck}" Content="MUTE"
+                                          IsChecked="{Binding MonitorMuted}"/>
+                                <CheckBox Grid.Column="2" Style="{StaticResource RouteCheck}" Content="ROTEADO"
+                                          IsChecked="{Binding MonitorRouted}"
+                                          IsEnabled="{Binding MonitorRouteEnabled}"/>
+                            </Grid>
+                        </Grid>
+
+                        <Border Grid.Row="2" Background="#101318" BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="0,1,0,0" CornerRadius="0,0,7,7" Padding="14,7">
+                            <Grid>
+                                <TextBlock Text="WASAPI COMPARTILHADO" Style="{StaticResource SectionLabel}" FontSize="9"/>
+                                <TextBlock Text="MON" HorizontalAlignment="Right" Style="{StaticResource SectionLabel}"
+                                           FontSize="9" Foreground="{StaticResource CyanBrush}"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- ===== STRIP 3 · TRANSMISSÃO ===== -->
+                <Border Grid.Column="4" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
+                        BorderThickness="1" CornerRadius="8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Background="{StaticResource GreenBrush}" CornerRadius="7,7,0,0" Padding="14,8">
+                            <Grid>
+                                <TextBlock Text="TRANSMISSÃO" FontWeight="Bold" FontSize="12"
+                                           Foreground="{StaticResource HeaderInkBrush}"/>
+                                <TextBlock Text="3" HorizontalAlignment="Right" FontWeight="Bold" FontSize="11"
+                                           Foreground="{StaticResource HeaderInkBrush}" Opacity="0.55"/>
+                            </Grid>
+                        </Border>
+
+                        <Grid Grid.Row="1" Margin="14,12">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="DISPOSITIVO DE SAÍDA" Style="{StaticResource SectionLabel}"/>
+                            <ComboBox Grid.Row="1" Margin="0,6,0,0" ItemsSource="{Binding Outputs}"
+                                      SelectedItem="{Binding SelectedTransmissionOutput}"
+                                      IsEnabled="{Binding DeviceSelectionEnabled}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Grid Grid.Row="2" Margin="0,14,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="VOLUME" Style="{StaticResource SectionLabel}"/>
+                                <TextBlock Grid.Column="1" Text="{Binding TransmissionVolume, StringFormat={}{0:P0}}"
+                                           FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource GreenBrush}"/>
+                            </Grid>
+
+                            <Grid Grid.Row="3" MinHeight="230" Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="34"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="24"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="18"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Slider Grid.Column="0" Style="{StaticResource Fader}" Tag="{StaticResource GreenBrush}"
+                                        Minimum="0" Maximum="1"
+                                        Value="{Binding TransmissionVolume, UpdateSourceTrigger=PropertyChanged}"
+                                        ToolTip="Volume da transmissão"/>
+
+                                <Grid Grid.Column="2">
+                                    <Border Background="{StaticResource WellBrush}" BorderBrush="{StaticResource LineBrush}"
+                                            BorderThickness="1" CornerRadius="2"/>
+                                    <Border Margin="1" RenderTransformOrigin="0,1" CornerRadius="2">
+                                        <Border.RenderTransform>
+                                            <ScaleTransform ScaleY="{Binding TransmissionLevel, Converter={StaticResource PercentToScale}}"/>
+                                        </Border.RenderTransform>
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
+                                                <GradientStop Color="#1E8F5A" Offset="0"/>
+                                                <GradientStop Color="#5BD97C" Offset="0.55"/>
+                                                <GradientStop Color="#FFD400" Offset="0.85"/>
+                                                <GradientStop Color="#FF4D4F" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                </Grid>
+
+                                <Grid Grid.Column="4">
+                                    <TextBlock Text="100" Style="{StaticResource ScaleLabel}" VerticalAlignment="Top"/>
+                                    <TextBlock Text="50" Style="{StaticResource ScaleLabel}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="0" Style="{StaticResource ScaleLabel}" VerticalAlignment="Bottom"/>
+                                </Grid>
+
+                                <StackPanel Grid.Column="6" VerticalAlignment="Center">
+                                    <TextBlock Text="NÍVEL ENVIADO" Style="{StaticResource SectionLabel}"/>
+                                    <TextBlock Text="{Binding TransmissionLevel, StringFormat={}{0:0}%}"
+                                               FontSize="24" FontWeight="SemiBold"
+                                               Foreground="{StaticResource GreenBrush}" Margin="0,2,0,0"/>
+                                    <Border Background="{StaticResource LineBrush}" Height="1" Margin="0,14,0,12"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="8" Height="8" VerticalAlignment="Center">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="Fill" Value="#4A5058"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                                            <Setter Property="Fill" Value="{StaticResource GreenBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+                                        <TextBlock Text="{Binding RunLabel}" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextBrush}" Margin="8,0,0,0"
+                                                   VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Grid.Row="4" Margin="0,14,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Grid.Column="0" Style="{StaticResource MuteCheck}" Content="MUTE"
+                                          IsChecked="{Binding TransmissionMuted}"/>
+                                <CheckBox Grid.Column="2" Style="{StaticResource RouteCheck}" Content="ROTEADO"
+                                          IsChecked="{Binding TransmissionRouted}"
+                                          IsEnabled="{Binding TransmissionRouteEnabled}"/>
+                            </Grid>
+                        </Grid>
+
+                        <Border Grid.Row="2" Background="#101318" BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="0,1,0,0" CornerRadius="0,0,7,7" Padding="14,7">
+                            <Grid>
+                                <TextBlock Text="CABLE / DISCORD / JOGOS" Style="{StaticResource SectionLabel}" FontSize="9"/>
+                                <TextBlock Text="TX" HorizontalAlignment="Right" Style="{StaticResource SectionLabel}"
+                                           FontSize="9" Foreground="{StaticResource GreenBrush}"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- ===== STRIP 4 · MOTOR ===== -->
+                <Border Grid.Column="6" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
+                        BorderThickness="1" CornerRadius="8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Background="{StaticResource AccentBrush}" CornerRadius="7,7,0,0" Padding="14,8">
+                            <Grid>
+                                <TextBlock Text="MOTOR" FontWeight="Bold" FontSize="12"
+                                           Foreground="{StaticResource HeaderInkBrush}"/>
+                                <TextBlock Text="4" HorizontalAlignment="Right" FontWeight="Bold" FontSize="11"
+                                           Foreground="{StaticResource HeaderInkBrush}" Opacity="0.55"/>
+                            </Grid>
+                        </Border>
+
+                        <Grid Grid.Row="1" Margin="14,12">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0" Orientation="Horizontal">
+                                <Ellipse Width="10" Height="10" VerticalAlignment="Center">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Fill" Value="#4A5058"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                                    <Setter Property="Fill" Value="{StaticResource GreenBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <TextBlock Text="{Binding RunLabel}" FontSize="13" FontWeight="Bold"
+                                           Foreground="{StaticResource TextBrush}" Margin="10,0,0,0"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <TextBlock Grid.Row="1" Text="{Binding Status}" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{StaticResource AccentBrush}" Margin="0,12,0,0"
+                                       TextWrapping="Wrap"/>
+                            <TextBlock Grid.Row="2" Text="{Binding StatusDetail}" FontSize="11"
+                                       Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"
+                                       TextWrapping="Wrap" MinHeight="30"/>
+
+                            <Button Grid.Row="3" Content="Iniciar motor" Margin="0,14,0,0"
+                                    Command="{Binding StartCommand}" Style="{StaticResource PrimaryButton}"
+                                    HorizontalAlignment="Stretch"/>
+                            <Button Grid.Row="4" Content="Parar" Margin="0,8,0,0"
+                                    Command="{Binding StopCommand}" Style="{StaticResource SecondaryButton}"
+                                    HorizontalAlignment="Stretch"/>
+                            <Button Grid.Row="5" Content="Atualizar dispositivos" Margin="0,8,0,0"
+                                    Command="{Binding RefreshCommand}" Style="{StaticResource GhostButton}"
+                                    HorizontalAlignment="Stretch"/>
+                            <Button Grid.Row="6" Content="Parar todos os sons" Margin="0,8,0,0"
+                                    Command="{Binding StopAllCommand}" Style="{StaticResource GhostButton}"
+                                    HorizontalAlignment="Stretch"/>
+
+                            <Border Grid.Row="8" Background="{StaticResource LineBrush}" Height="1" Margin="0,4,0,10"/>
+
+                            <StackPanel Grid.Row="9">
+                                <Grid Margin="0,4">
+                                    <TextBlock Text="BARRAMENTOS" Style="{StaticResource SectionLabel}"/>
+                                    <TextBlock Text="Monitor · Transmissão" FontSize="11" HorizontalAlignment="Right"
+                                               Foreground="{StaticResource TextBrush}"/>
+                                </Grid>
+                                <Grid Margin="0,4">
+                                    <TextBlock Text="MOTOR" Style="{StaticResource SectionLabel}"/>
+                                    <TextBlock Text="WASAPI · NAudio 2.2.1" FontSize="11" HorizontalAlignment="Right"
+                                               Foreground="{StaticResource TextBrush}"/>
+                                </Grid>
+                                <Grid Margin="0,4">
+                                    <TextBlock Text="ENTRADAS" Style="{StaticResource SectionLabel}"/>
+                                    <TextBlock FontSize="11" HorizontalAlignment="Right"
+                                               Foreground="{StaticResource TextBrush}"
+                                               Text="{Binding Inputs.Count, StringFormat={}{0} dispositivo(s)}"/>
+                                </Grid>
+                                <Grid Margin="0,4">
+                                    <TextBlock Text="SAÍDAS" Style="{StaticResource SectionLabel}"/>
+                                    <TextBlock FontSize="11" HorizontalAlignment="Right"
+                                               Foreground="{StaticResource TextBrush}"
+                                               Text="{Binding Outputs.Count, StringFormat={}{0} dispositivo(s)}"/>
+                                </Grid>
+
+                                <Border Background="{StaticResource LineBrush}" Height="1" Margin="0,10,0,8"/>
+
+                                <TextBlock Text="ROTAS ATUAIS" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="ENTRADA" Style="{StaticResource SectionLabel}"
+                                               Foreground="{StaticResource PurpleBrush}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedInput.Name}" FontSize="10.5"
+                                               Foreground="{StaticResource TextBrush}" Margin="8,0,0,0"
+                                               HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="MONITOR" Style="{StaticResource SectionLabel}"
+                                               Foreground="{StaticResource CyanBrush}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedMonitorOutput.Name}" FontSize="10.5"
+                                               Foreground="{StaticResource TextBrush}" Margin="8,0,0,0"
+                                               HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="TX" Style="{StaticResource SectionLabel}"
+                                               Foreground="{StaticResource GreenBrush}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedTransmissionOutput.Name}" FontSize="10.5"
+                                               Foreground="{StaticResource TextBrush}" Margin="8,0,0,0"
+                                               HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Grid.Row="2" Background="#101318" BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="0,1,0,0" CornerRadius="0,0,7,7" Padding="14,7">
+                            <Grid>
+                                <TextBlock Text="ETAPA 4 DE 8" Style="{StaticResource SectionLabel}" FontSize="9"/>
+                                <TextBlock Text="MASTER" HorizontalAlignment="Right" Style="{StaticResource SectionLabel}"
+                                           FontSize="9" Foreground="{StaticResource AccentBrush}"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
             </Grid>
 
-            <!-- Input Device Card -->
-            <Border Grid.Row="3" Style="{StaticResource GlassCard}" Visibility="{Binding IsMesaView, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <!-- ==================== BIBLIOTECA ==================== -->
+            <views:BibliotecaView Grid.Row="1" Margin="20,16,20,12"
+                                  Visibility="{Binding IsBibliotecaView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+            <!-- ==================== BARRA DE STATUS ==================== -->
+            <Border Grid.Row="2" Background="{StaticResource RailBrush}" BorderBrush="{StaticResource LineBrush}"
+                    BorderThickness="0,1,0,0" Padding="22,9">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <TextBlock Text="DISPOSITIVO DE ENTRADA" FontSize="10" Foreground="#808080"/>
-                    <TextBlock Grid.Column="1" Text="GANHO DE ENTRADA (DB)" FontSize="10" Foreground="#808080"/>
-                    <TextBlock Grid.Column="2" Text="STATUS" FontSize="10" Foreground="#808080" Margin="15,0,0,0"/>
-                    
-                    <ComboBox Grid.Row="1" ItemsSource="{Binding Inputs}" SelectedItem="{Binding SelectedInput}" DisplayMemberPath="Name" IsEnabled="{Binding DeviceSelectionEnabled}" Margin="0,8,15,0"/>
-                    <Slider Grid.Row="1" Grid.Column="1" Minimum="-36" Maximum="12" Value="{Binding InputGain, UpdateSourceTrigger=PropertyChanged}" Margin="2,14,15,0"/>
-                    <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding RunLabel}" FontSize="11" Foreground="#ffdc00" FontWeight="Bold" VerticalAlignment="Center" Margin="15,0,0,0"/>
-                </Grid>
-            </Border>
 
-            <!-- Dual Buses (Monitor & Transmission) -->
-            <Grid Grid.Row="4" Margin="0,0,0,10" Visibility="{Binding IsMesaView, Converter={StaticResource BooleanToVisibilityConverter}}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition/>
-                    <ColumnDefinition Width="16"/>
-                    <ColumnDefinition/>
-                </Grid.ColumnDefinitions>
-
-                <!-- Monitor Bus -->
-                <Border Style="{StaticResource GlassCard}" Margin="0" BorderBrush="#40808080">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock Text="MONITOR" FontSize="18" FontWeight="SemiBold" Foreground="#ffdc00"/>
-                                <TextBlock Text="Fones ou caixas de som locais" FontSize="11" Foreground="#808080" Margin="0,2,0,0"/>
-                            </StackPanel>
-                            <CheckBox Grid.Column="1" Content="Roteado" IsChecked="{Binding MonitorRouted}" IsEnabled="{Binding MonitorRouteEnabled}" VerticalAlignment="Center" Foreground="#F0F0F0"/>
-                        </Grid>
-                        <TextBlock Grid.Row="1" Text="DISPOSITIVO DE SAÍDA" FontSize="10" Foreground="#808080" Margin="0,18,0,6"/>
-                        <ComboBox Grid.Row="2" ItemsSource="{Binding Outputs}" SelectedItem="{Binding SelectedMonitorOutput}" DisplayMemberPath="Name" IsEnabled="{Binding DeviceSelectionEnabled}"/>
-                        <Grid Grid.Row="3" Margin="0,16,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="VOLUME" FontSize="10" Foreground="#808080"/>
-                            <TextBlock Grid.Column="1" Text="{Binding MonitorVolume, StringFormat={}{0:P0}}" Foreground="#ffdc00" FontSize="11"/>
-                        </Grid>
-                        <Slider Grid.Row="4" Minimum="0" Maximum="1" Value="{Binding MonitorVolume, UpdateSourceTrigger=PropertyChanged}" Margin="0,8,0,0"/>
-                        <Grid Grid.Row="5" Margin="0,16,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock Text="NÍVEL DE SAÍDA" FontSize="10" Foreground="#808080"/>
-                                <ProgressBar Value="{Binding MonitorLevel, Mode=OneWay}" Maximum="100" Height="10" Background="#181818" Foreground="#ffdc00" BorderThickness="0" Margin="0,6,0,0"/>
-                            </StackPanel>
-                            <CheckBox Grid.Column="1" Content="MUTE" IsChecked="{Binding MonitorMuted}" VerticalAlignment="Bottom" Foreground="#F0F0F0" Margin="12,0,0,0"/>
-                        </Grid>
-                    </Grid>
-                </Border>
-
-                <!-- Transmission Bus -->
-                <Border Grid.Column="2" Style="{StaticResource GlassCard}" Margin="0" BorderBrush="#40808080">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock Text="TRANSMISSÃO" FontSize="18" FontWeight="SemiBold" Foreground="#ffdc00"/>
-                                <TextBlock Text="Discord, jogos e web" FontSize="11" Foreground="#808080" Margin="0,2,0,0"/>
-                            </StackPanel>
-                            <CheckBox Grid.Column="1" Content="Roteado" IsChecked="{Binding TransmissionRouted}" IsEnabled="{Binding TransmissionRouteEnabled}" VerticalAlignment="Center" Foreground="#F0F0F0"/>
-                        </Grid>
-                        <TextBlock Grid.Row="1" Text="DISPOSITIVO DE SAÍDA (EX.: CABLE INPUT)" FontSize="10" Foreground="#808080" Margin="0,18,0,6"/>
-                        <ComboBox Grid.Row="2" ItemsSource="{Binding Outputs}" SelectedItem="{Binding SelectedTransmissionOutput}" DisplayMemberPath="Name" IsEnabled="{Binding DeviceSelectionEnabled}"/>
-                        <Grid Grid.Row="3" Margin="0,16,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="VOLUME" FontSize="10" Foreground="#808080"/>
-                            <TextBlock Grid.Column="1" Text="{Binding TransmissionVolume, StringFormat={}{0:P0}}" Foreground="#ffdc00" FontSize="11"/>
-                        </Grid>
-                        <Slider Grid.Row="4" Minimum="0" Maximum="1" Value="{Binding TransmissionVolume, UpdateSourceTrigger=PropertyChanged}" Margin="0,8,0,0"/>
-                        <Grid Grid.Row="5" Margin="0,16,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock Text="NÍVEL ENVIADO" FontSize="10" Foreground="#808080"/>
-                                <ProgressBar Value="{Binding TransmissionLevel, Mode=OneWay}" Maximum="100" Height="10" Background="#181818" Foreground="#ffdc00" BorderThickness="0" Margin="0,6,0,0"/>
-                            </StackPanel>
-                            <CheckBox Grid.Column="1" Content="MUTE" IsChecked="{Binding TransmissionMuted}" VerticalAlignment="Bottom" Foreground="#F0F0F0" Margin="12,0,0,0"/>
-                        </Grid>
-                    </Grid>
-                </Border>
-            </Grid>
-
-            <views:BibliotecaView Grid.Row="4" Margin="0,0,0,10"
-                                  Visibility="{Binding IsBibliotecaView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-
-            <!-- Glass Liquid Footer & Action Bar -->
-            <Border Grid.Row="5" Background="#221C1C1C" BorderBrush="#40808080" BorderThickness="1" CornerRadius="12" Padding="16,12">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <Button Content="Iniciar motor" Command="{Binding StartCommand}" Style="{StaticResource PrimaryButton}"/>
-                    <Button Grid.Column="1" Content="Parar" Command="{Binding StopCommand}" Style="{StaticResource SecondaryButton}" Margin="10,0,0,0"/>
-                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="16,0,0,0">
-                        <TextBlock Text="{Binding Status}" Foreground="#ffdc00" FontSize="12" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding StatusDetail}" Foreground="#808080" FontSize="10" TextTrimming="CharacterEllipsis"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="8" Height="8" VerticalAlignment="Center">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="#4A5058"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                            <Setter Property="Fill" Value="{StaticResource GreenBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock Text="{Binding Status}" FontSize="11.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AccentBrush}" Margin="10,0,0,0"
+                                   VerticalAlignment="Center"/>
                     </StackPanel>
 
-                    <!-- Toast Notification Area -->
-                    <Border Grid.Column="3" Background="#2A2500" BorderBrush="#ffdc00" BorderThickness="1" CornerRadius="8" Padding="10,6" VerticalAlignment="Center" Visibility="{Binding HasToast, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <TextBlock Grid.Column="1" Text="{Binding StatusDetail}" FontSize="11"
+                               Foreground="{StaticResource MutedBrush}" Margin="16,0,16,0"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+
+                    <Border Grid.Column="2" Background="#221F08" BorderBrush="{StaticResource AccentBrush}"
+                            BorderThickness="1" CornerRadius="5" Padding="10,5" VerticalAlignment="Center"
+                            Visibility="{Binding HasToast, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Toast: " Foreground="#ffdc00" FontWeight="Bold" FontSize="11"/>
-                            <TextBlock Text="{Binding ToastMessage}" Foreground="#F0F0F0" FontSize="11" MaxWidth="300" TextTrimming="CharacterEllipsis"/>
-                            <Button Content="✕" Command="{Binding DismissToastCommand}" Background="Transparent" Foreground="#ffdc00" BorderThickness="0" Margin="8,0,0,0" Cursor="Hand"/>
+                            <TextBlock Text="✦" Foreground="{StaticResource AccentBrush}" FontWeight="Bold"
+                                       FontSize="11" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding ToastMessage}" Foreground="{StaticResource TextBrush}"
+                                       FontSize="11" MaxWidth="340" Margin="7,0,0,0"
+                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                            <Button Content="✕" Command="{Binding DismissToastCommand}" Background="Transparent"
+                                    Foreground="{StaticResource AccentBrush}" BorderThickness="0" Padding="8,0,0,0"
+                                    Cursor="Hand" FontSize="11"/>
                         </StackPanel>
                     </Border>
                 </Grid>

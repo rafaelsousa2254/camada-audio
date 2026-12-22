@@ -140,7 +140,7 @@
                 </ListBox.ItemTemplate>
             </ListBox>
 
-            <Border Background="#1C1C1C" BorderBrush="#40808080" BorderThickness="1" CornerRadius="14"
+            <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="8"
                     HorizontalAlignment="Center" VerticalAlignment="Center" Padding="32,26">
                 <Border.Style>
                     <Style TargetType="Border">
