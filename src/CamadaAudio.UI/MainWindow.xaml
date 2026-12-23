@@ -378,7 +378,7 @@
                             <Slider Grid.Row="2" Minimum="0" Maximum="1" Value="{Binding MonitorVolume, UpdateSourceTrigger=PropertyChanged}"
                                     Tag="{StaticResource GreenBrush}"/>
                             <Grid Grid.Row="3" Margin="0,10,0,0">
-                                <ProgressBar Height="7" Minimum="0" Maximum="100" Value="{Binding MonitorLevel}"
+                                <ProgressBar Height="7" Minimum="0" Maximum="100" Value="{Binding MonitorLevel, Mode=OneWay}"
                                              Foreground="{StaticResource GreenBrush}" Background="#20382E"/>
                             </Grid>
                         </Grid>
@@ -404,7 +404,7 @@
                             <Slider Grid.Row="2" Minimum="0" Maximum="1" Value="{Binding TransmissionVolume, UpdateSourceTrigger=PropertyChanged}"
                                     Tag="{StaticResource CyanBrush}"/>
                             <Grid Grid.Row="3" Margin="0,10,0,0">
-                                <ProgressBar Height="7" Minimum="0" Maximum="100" Value="{Binding TransmissionLevel}"
+                                <ProgressBar Height="7" Minimum="0" Maximum="100" Value="{Binding TransmissionLevel, Mode=OneWay}"
                                              Foreground="{StaticResource CyanBrush}" Background="#1A3046"/>
                             </Grid>
                         </Grid>
