@@ -147,55 +147,29 @@ public sealed class MicrophoneAudioEngine : IDisposable
         {
             var format = _capture?.WaveFormat;
             if (format is null) return;
+            var sampleFormat = Describe(format);
             var gain = MathF.Pow(10, _inputGainDb / 20f);
-            ApplyGain(e.Buffer, e.BytesRecorded, format, gain);
-            var peak = MeasurePeak(e.Buffer, e.BytesRecorded, format);
+            AudioBuffer.ApplyGain(e.Buffer, e.BytesRecorded, sampleFormat, gain);
+            var peak = AudioBuffer.MeasurePeak(e.Buffer, e.BytesRecorded, sampleFormat);
             Enqueue(monitor, e.Buffer, e.BytesRecorded, peak);
             Enqueue(transmission, e.Buffer, e.BytesRecorded, peak);
         }
         catch (Exception ex) { Faulted?.Invoke(this, $"Falha no buffer de captura: {ex.Message}"); }
     }
 
+    private static SampleFormat Describe(WaveFormat format)
+        => format.Encoding switch
+        {
+            WaveFormatEncoding.IeeeFloat when format.BitsPerSample == 32 => SampleFormat.IeeeFloat32,
+            WaveFormatEncoding.Pcm when format.BitsPerSample == 16 => SampleFormat.Pcm16,
+            _ => SampleFormat.Unsupported
+        };
+
     private void Enqueue(BusState bus, byte[] data, int count, float inputPeak)
     {
         if (bus.Buffer is null) return;
         if (bus.Mix.Routed) bus.Buffer.AddSamples(data, 0, count);
         BusLevelChanged?.Invoke(this, new BusLevelEventArgs(bus.Id, bus.Mix.MeasureOutputLevel(inputPeak)));
-    }
-
-    private static void ApplyGain(byte[] data, int count, WaveFormat format, float gain)
-    {
-        if (Math.Abs(gain - 1f) < 0.001f) return;
-        if (format.Encoding == WaveFormatEncoding.IeeeFloat && format.BitsPerSample == 32)
-        {
-            for (var i = 0; i + 3 < count; i += 4)
-            {
-                var sample = BitConverter.ToSingle(data, i) * gain;
-                BitConverter.GetBytes(Math.Clamp(sample, -1f, 1f)).CopyTo(data, i);
-            }
-        }
-        else if (format.Encoding == WaveFormatEncoding.Pcm && format.BitsPerSample == 16)
-        {
-            for (var i = 0; i + 1 < count; i += 2)
-            {
-                var sample = (int)(BitConverter.ToInt16(data, i) * gain);
-                BitConverter.GetBytes((short)Math.Clamp(sample, short.MinValue, short.MaxValue)).CopyTo(data, i);
-            }
-        }
-    }
-
-    private static float MeasurePeak(byte[] data, int count, WaveFormat format)
-    {
-        var peak = 0f;
-        if (format.Encoding == WaveFormatEncoding.IeeeFloat && format.BitsPerSample == 32)
-        {
-            for (var i = 0; i + 3 < count; i += 4) peak = Math.Max(peak, Math.Abs(BitConverter.ToSingle(data, i)));
-        }
-        else if (format.Encoding == WaveFormatEncoding.Pcm && format.BitsPerSample == 16)
-        {
-            for (var i = 0; i + 1 < count; i += 2) peak = Math.Max(peak, Math.Abs(BitConverter.ToInt16(data, i) / 32768f));
-        }
-        return Math.Clamp(peak, 0f, 1f);
     }
 
     private void OnCaptureStopped(object? sender, StoppedEventArgs e)
