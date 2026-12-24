@@ -9,7 +9,8 @@ namespace CamadaAudio.AudioEngine;
 public sealed record BusLevelEventArgs(AudioBusId Bus, float Level);
 
 /// <summary>One microphone capture (optionally mixed with a WASAPI loopback
-/// "system audio" source) fans-out into independent WASAPI bus outputs.
+/// "system audio" source) fans-out into independent WASAPI bus outputs
+/// (A1–A3 physical, B1–B2 virtual) following <see cref="MicRoute"/>.
 /// Mix state lives in the shared <see cref="BusMixer"/>; this class only applies it.</summary>
 public sealed class MicrophoneAudioEngine : IDisposable
 {
@@ -33,8 +34,7 @@ public sealed class MicrophoneAudioEngine : IDisposable
     private BufferedWaveProvider? _micFeed;
     private BufferedWaveProvider? _systemFeed;
     private ISampleProvider? _source;
-    private BusState _monitor;
-    private BusState _transmission;
+    private Dictionary<AudioBusId, BusState> _buses = [];
     private DeviceChangeWatcher? _watcher;
     private StartArgs? _startArgs;
     private CancellationTokenSource? _recoveryCts;
@@ -46,8 +46,8 @@ public sealed class MicrophoneAudioEngine : IDisposable
     private const int RecoveryAttempts = 15;
     private const int RecoveryDelayMs = 1000;
 
-    internal sealed record StartArgs(string CaptureId, string? MonitorOutputId,
-        string? TransmissionOutputId, string? SystemCaptureId);
+    internal sealed record StartArgs(string CaptureId, IReadOnlyDictionary<AudioBusId, string> Outputs,
+        string? SystemCaptureId);
 
     public event EventHandler<BusLevelEventArgs>? BusLevelChanged;
 
@@ -71,13 +71,13 @@ public sealed class MicrophoneAudioEngine : IDisposable
     public float SystemGain { get => _systemGain; set => _systemGain = Math.Clamp(value, 0f, 1f); }
     public VoicePipeline Pipeline { get; } = new();
 
+    /// <summary>Para quais barramentos o microfone (e o loopback do sistema) é enviado.</summary>
+    public SourceRoute MicRoute { get; } = new([AudioBusId.A1, AudioBusId.B1]);
+
     public MicrophoneAudioEngine(BusMixer mixer)
     {
         _mixer = mixer;
-        _monitor = new BusState(AudioBusId.Monitor, mixer.Monitor);
-        _transmission = new BusState(AudioBusId.Transmission, mixer.Transmission);
-        mixer.Monitor.Changed += OnMixChanged;
-        mixer.Transmission.Changed += OnMixChanged;
+        foreach (var bus in AudioBusIdExtensions.All) mixer.Get(bus).Changed += OnMixChanged;
         _watcher = new DeviceChangeWatcher();
         _watcher.Changed += OnDeviceChanged;
     }
@@ -90,12 +90,11 @@ public sealed class MicrophoneAudioEngine : IDisposable
             .Select(device => new AudioDevice(device.ID, device.FriendlyName)).ToArray();
     }
 
-    public void Start(string captureId, string? monitorOutputId, string? transmissionOutputId, string? systemCaptureId = null)
+    public void Start(string captureId, IReadOnlyDictionary<AudioBusId, string> outputs, string? systemCaptureId = null)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        ValidateStart(_mixer.Monitor.Routed, _mixer.Transmission.Routed,
-            monitorOutputId, transmissionOutputId, systemCaptureId);
-        var args = new StartArgs(captureId, monitorOutputId, transmissionOutputId, systemCaptureId);
+        ValidateStart(_mixer, outputs, systemCaptureId);
+        var args = new StartArgs(captureId, outputs, systemCaptureId);
         lock (_lifecycle)
         {
             CancelRecovery();
@@ -116,34 +115,29 @@ public sealed class MicrophoneAudioEngine : IDisposable
 
     /// <summary>Regras de partida puras (sem WASAPI) — cobertas pelos testes.
     /// Inclui a trava anti-feedback: loopback não pode capturar uma saída em uso.</summary>
-    internal static void ValidateStart(bool monitorRouted, bool transmissionRouted,
-        string? monitorOutputId, string? transmissionOutputId, string? systemCaptureId)
+    internal static void ValidateStart(BusMixer mixer, IReadOnlyDictionary<AudioBusId, string> outputs,
+        string? systemCaptureId)
     {
-        if (string.IsNullOrWhiteSpace(monitorOutputId) && string.IsNullOrWhiteSpace(transmissionOutputId))
+        if (outputs.Count == 0)
             throw new InvalidOperationException("Selecione pelo menos uma saída de barramento.");
-        if (monitorRouted && string.IsNullOrWhiteSpace(monitorOutputId))
-            throw new InvalidOperationException("O barramento Monitor está roteado, mas não tem saída selecionada.");
-        if (transmissionRouted && string.IsNullOrWhiteSpace(transmissionOutputId))
-            throw new InvalidOperationException("O barramento Transmissão está roteado, mas não tem saída selecionada.");
-        if (!monitorRouted && !transmissionRouted)
+        foreach (var bus in AudioBusIdExtensions.All)
+            if (mixer.Get(bus).Routed && !outputs.ContainsKey(bus))
+                throw new InvalidOperationException($"O barramento {bus} está roteado, mas não tem saída selecionada.");
+        if (!AudioBusIdExtensions.All.Any(bus => mixer.Get(bus).Routed))
             throw new InvalidOperationException("Roteie o microfone para pelo menos um barramento.");
-        if (!string.IsNullOrWhiteSpace(systemCaptureId) &&
-            (string.Equals(systemCaptureId, monitorOutputId, StringComparison.OrdinalIgnoreCase) ||
-             string.Equals(systemCaptureId, transmissionOutputId, StringComparison.OrdinalIgnoreCase)))
-            throw new InvalidOperationException(
-                "O áudio do sistema não pode ser capturado do mesmo dispositivo de saída dos barramentos: " +
-                "o que a mesa tocar voltaria a ser capturado (feedback). " +
-                "Escolha outro dispositivo para o áudio do sistema ou para a saída.");
+        if (!string.IsNullOrWhiteSpace(systemCaptureId))
+            foreach (var (bus, outputId) in outputs)
+                if (string.Equals(systemCaptureId, outputId, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException(
+                        $"O áudio do sistema não pode ser capturar do mesmo dispositivo de saída do barramento {bus}: " +
+                        "o que a mesa tocar voltaria a ser capturado (feedback). " +
+                        "Escolha outro dispositivo para o áudio do sistema ou para a saída.");
     }
 
     private void StartCore(StartArgs args)
     {
-        var captureId = args.CaptureId;
-        var monitorOutputId = args.MonitorOutputId;
-        var transmissionOutputId = args.TransmissionOutputId;
-        var systemCaptureId = args.SystemCaptureId;
         using var enumerator = new MMDeviceEnumerator();
-        var captureDevice = enumerator.GetDevice(captureId);
+        var captureDevice = enumerator.GetDevice(args.CaptureId);
         lock (_gate) _captureDevice = captureDevice;
         try
         {
@@ -165,9 +159,9 @@ public sealed class MicrophoneAudioEngine : IDisposable
             WasapiLoopbackCapture? loopback = null;
             MMDevice? loopbackDevice = null;
             BufferedWaveProvider? systemFeed = null;
-            if (!string.IsNullOrWhiteSpace(systemCaptureId))
+            if (!string.IsNullOrWhiteSpace(args.SystemCaptureId))
             {
-                loopbackDevice = enumerator.GetDevice(systemCaptureId);
+                loopbackDevice = enumerator.GetDevice(args.SystemCaptureId);
                 loopback = new WasapiLoopbackCapture(loopbackDevice);
                 systemFeed = new BufferedWaveProvider(loopback.WaveFormat)
                 {
@@ -186,12 +180,15 @@ public sealed class MicrophoneAudioEngine : IDisposable
                 _source = mixer;
                 _loopback = loopback;
                 _loopbackDevice = loopbackDevice;
+                _buses = [];
             }
 
-            var monitor = CreateBus(enumerator, AudioBusId.Monitor, monitorOutputId, format);
-            lock (_gate) _monitor = monitor;
-            var transmission = CreateBus(enumerator, AudioBusId.Transmission, transmissionOutputId, format);
-            lock (_gate) _transmission = transmission;
+            foreach (var id in AudioBusIdExtensions.All)
+            {
+                args.Outputs.TryGetValue(id, out var outputId);
+                var bus = CreateBus(enumerator, id, outputId, format);
+                lock (_gate) _buses[id] = bus;
+            }
 
             capture.DataAvailable += OnDataAvailable;
             capture.RecordingStopped += OnCaptureStopped;
@@ -202,8 +199,9 @@ public sealed class MicrophoneAudioEngine : IDisposable
                 loopback.StartRecording();
             }
 
-            monitor.Output?.Play();
-            transmission.Output?.Play();
+            BusState[] started;
+            lock (_gate) started = [.. _buses.Values];
+            foreach (var bus in started) bus.Output?.Play();
             capture.StartRecording();
             IsRunning = true;
         }
@@ -261,8 +259,7 @@ public sealed class MicrophoneAudioEngine : IDisposable
     {
         lock (_gate)
         {
-            ApplyMix(_monitor);
-            ApplyMix(_transmission);
+            foreach (var bus in _buses.Values) ApplyMix(bus);
         }
     }
 
@@ -274,13 +271,12 @@ public sealed class MicrophoneAudioEngine : IDisposable
 
     private void OnDataAvailable(object? sender, WaveInEventArgs e)
     {
-        BusState monitor;
-        BusState transmission;
+        Dictionary<AudioBusId, BusState> buses;
         ISampleProvider? source;
         BufferedWaveProvider? micFeed;
         lock (_gate)
         {
-            monitor = _monitor; transmission = _transmission;
+            buses = _buses;
             source = _source; micFeed = _micFeed;
         }
         try
@@ -305,8 +301,16 @@ public sealed class MicrophoneAudioEngine : IDisposable
                 Buffer.BlockCopy(floats, 0, bytes, 0, byteCount);
                 var peak = AudioBuffer.MeasurePeak(bytes, byteCount, SampleFormat.IeeeFloat32);
                 InputLevelChanged?.Invoke(this, peak);
-                Enqueue(monitor, bytes, byteCount, peak);
-                Enqueue(transmission, bytes, byteCount, peak);
+
+                var route = MicRoute.Snapshot();
+                foreach (var bus in buses.Values)
+                {
+                    var feeds = route.Contains(bus.Id);
+                    if (feeds && bus.Mix.Routed && bus.Buffer is not null)
+                        bus.Buffer.AddSamples(bytes, 0, byteCount);
+                    BusLevelChanged?.Invoke(this, new BusLevelEventArgs(bus.Id,
+                        feeds ? bus.Mix.MeasureOutputLevel(peak) : 0f));
+                }
             }
             finally
             {
@@ -340,13 +344,6 @@ public sealed class MicrophoneAudioEngine : IDisposable
             WaveFormatEncoding.Pcm when format.BitsPerSample == 16 => SampleFormat.Pcm16,
             _ => SampleFormat.Unsupported
         };
-
-    private void Enqueue(BusState bus, byte[] data, int count, float inputPeak)
-    {
-        if (bus.Buffer is null) return;
-        if (bus.Mix.Routed) bus.Buffer.AddSamples(data, 0, count);
-        BusLevelChanged?.Invoke(this, new BusLevelEventArgs(bus.Id, bus.Mix.MeasureOutputLevel(inputPeak)));
-    }
 
     private void OnCaptureStopped(object? sender, StoppedEventArgs e)
     {
@@ -385,8 +382,7 @@ public sealed class MicrophoneAudioEngine : IDisposable
     private static IEnumerable<string?> Ids(StartArgs args)
     {
         yield return args.CaptureId;
-        yield return args.MonitorOutputId;
-        yield return args.TransmissionOutputId;
+        foreach (var outputId in args.Outputs.Values) yield return outputId;
         yield return args.SystemCaptureId;
     }
 
@@ -509,18 +505,16 @@ public sealed class MicrophoneAudioEngine : IDisposable
         MMDevice? captureDevice;
         WasapiLoopbackCapture? loopback;
         MMDevice? loopbackDevice;
-        BusState monitor;
-        BusState transmission;
+        Dictionary<AudioBusId, BusState> buses;
         lock (_gate)
         {
             capture = _capture; captureDevice = _captureDevice;
             loopback = _loopback; loopbackDevice = _loopbackDevice;
-            monitor = _monitor; transmission = _transmission;
+            buses = _buses;
             _capture = null; _captureDevice = null;
             _loopback = null; _loopbackDevice = null;
             _micFeed = null; _systemFeed = null; _source = null;
-            _monitor = new BusState(AudioBusId.Monitor, _mixer.Monitor);
-            _transmission = new BusState(AudioBusId.Transmission, _mixer.Transmission);
+            _buses = AudioBusIdExtensions.All.ToDictionary(b => b, b => new BusState(b, _mixer.Get(b)));
             IsRunning = false;
         }
         if (capture is not null)
@@ -537,8 +531,7 @@ public sealed class MicrophoneAudioEngine : IDisposable
             try { if (loopback.CaptureState != CaptureState.Stopped) loopback.StopRecording(); } catch { }
             loopback.Dispose();
         }
-        DisposeBus(monitor);
-        DisposeBus(transmission);
+        foreach (var bus in buses.Values) DisposeBus(bus);
         captureDevice?.Dispose();
         loopbackDevice?.Dispose();
         if (clearArgs) lock (_gate) _startArgs = null;
@@ -558,8 +551,7 @@ public sealed class MicrophoneAudioEngine : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
-        _mixer.Monitor.Changed -= OnMixChanged;
-        _mixer.Transmission.Changed -= OnMixChanged;
+        foreach (var bus in AudioBusIdExtensions.All) _mixer.Get(bus).Changed -= OnMixChanged;
         if (_watcher is not null)
         {
             _watcher.Changed -= OnDeviceChanged;

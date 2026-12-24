@@ -145,8 +145,7 @@ public sealed class SoundPlaybackService : IDisposable
     public SoundPlaybackService(BusMixer mixer)
     {
         _mixer = mixer;
-        mixer.Monitor.Changed += OnMixChanged;
-        mixer.Transmission.Changed += OnMixChanged;
+        foreach (var bus in AudioBusIdExtensions.All) mixer.Get(bus).Changed += OnMixChanged;
     }
 
     public bool IsPlaying(Guid id) => _active.Any(x => x.SoundId == id && x.Channels.Any(c => c.IsPlaying));
@@ -167,33 +166,30 @@ public sealed class SoundPlaybackService : IDisposable
 
     private void OnMixChanged(object? sender, EventArgs e)
     {
-        var bus = ReferenceEquals(sender, _mixer.Monitor) ? AudioBusId.Monitor : AudioBusId.Transmission;
-        var mix = _mixer.Get(bus);
         // EffectiveGain já embute mute e rotação: com o barramento desroteado o som fica mudo.
-        foreach (var item in _active)
-            foreach (var channel in item.Channels)
-                if (channel.Bus == bus) channel.Update(busVolume: mix.EffectiveGain, busMuted: false);
+        foreach (var bus in AudioBusIdExtensions.All)
+        {
+            var mix = _mixer.Get(bus);
+            foreach (var item in _active)
+                foreach (var channel in item.Channels)
+                    if (channel.Bus == bus) channel.Update(busVolume: mix.EffectiveGain, busMuted: false);
+        }
     }
 
-    public void Play(SoundEntry sound, string? monitorOutput, string? transmissionOutput)
+    public void Play(SoundEntry sound, IReadOnlyDictionary<AudioBusId, string> outputs)
     {
-        if (!sound.RouteMonitor && !sound.RouteTransmission)
-            throw new InvalidOperationException("Ative Monitor, Transmissão ou ambos para este áudio.");
+        var routes = sound.GetRoutes();
+        if (routes.Count == 0)
+            throw new InvalidOperationException("Ative ao menos um barramento para este áudio.");
         var channels = new List<SoundPlaybackChannel>();
         try
         {
-            if (sound.RouteMonitor)
+            foreach (var bus in routes)
             {
-                if (string.IsNullOrWhiteSpace(monitorOutput)) throw new InvalidOperationException("Selecione uma saída para Monitor.");
-                var mix = _mixer.Monitor;
-                channels.Add(new SoundPlaybackChannel(sound.FilePath, monitorOutput, AudioBusId.Monitor,
-                    sound.Volume, sound.Loop, mix.EffectiveGain, busMuted: false));
-            }
-            if (sound.RouteTransmission)
-            {
-                if (string.IsNullOrWhiteSpace(transmissionOutput)) throw new InvalidOperationException("Selecione uma saída para Transmissão.");
-                var mix = _mixer.Transmission;
-                channels.Add(new SoundPlaybackChannel(sound.FilePath, transmissionOutput, AudioBusId.Transmission,
+                if (!outputs.TryGetValue(bus, out var outputId) || string.IsNullOrWhiteSpace(outputId))
+                    throw new InvalidOperationException($"Selecione uma saída para o barramento {bus}.");
+                var mix = _mixer.Get(bus);
+                channels.Add(new SoundPlaybackChannel(sound.FilePath, outputId, bus,
                     sound.Volume, sound.Loop, mix.EffectiveGain, busMuted: false));
             }
             _active.Add(new ActiveSound(sound.Id, channels));
@@ -230,8 +226,7 @@ public sealed class SoundPlaybackService : IDisposable
 
     public void Dispose()
     {
-        _mixer.Monitor.Changed -= OnMixChanged;
-        _mixer.Transmission.Changed -= OnMixChanged;
+        foreach (var bus in AudioBusIdExtensions.All) _mixer.Get(bus).Changed -= OnMixChanged;
         StopAll();
     }
 }

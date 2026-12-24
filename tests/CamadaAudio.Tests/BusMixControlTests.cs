@@ -64,9 +64,9 @@ public sealed class BusMixControlTests
     public void SharedMixerExposesTheSameInstanceToAllConsumers()
     {
         var mixer = new BusMixer();
-        Assert.Same(mixer.Monitor, mixer.Get(AudioBusId.Monitor));
-        Assert.Same(mixer.Transmission, mixer.Get(AudioBusId.Transmission));
-        Assert.NotSame(mixer.Monitor, mixer.Transmission);
+        Assert.Same(mixer.A1, mixer.Get(AudioBusId.A1));
+        Assert.Same(mixer.B1, mixer.Get(AudioBusId.B1));
+        Assert.NotSame(mixer.A1, mixer.B1);
     }
 
     [Fact]
@@ -75,11 +75,11 @@ public sealed class BusMixControlTests
         var mixer = new BusMixer();
         var monitorNotifications = 0;
         var transmissionNotifications = 0;
-        mixer.Monitor.Changed += (_, _) => monitorNotifications++;
-        mixer.Transmission.Changed += (_, _) => transmissionNotifications++;
+        mixer.A1.Changed += (_, _) => monitorNotifications++;
+        mixer.B1.Changed += (_, _) => transmissionNotifications++;
 
-        mixer.Monitor.Volume = 0.3f;
-        mixer.Monitor.Muted = true;
+        mixer.A1.Volume = 0.3f;
+        mixer.A1.Muted = true;
 
         Assert.Equal(2, monitorNotifications);
         Assert.Equal(0, transmissionNotifications);

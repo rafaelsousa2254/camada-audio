@@ -1,12 +1,21 @@
 namespace CamadaAudio.Core;
 
 /// <summary>Single source of truth for bus mix state, shared by the capture
-/// engine and the soundboard so volume/mute/routed can never diverge.</summary>
+/// engine, the soundboard and the UI so volume/mute/routed can never diverge.</summary>
 public sealed class BusMixer
 {
-    public BusMixControl Monitor { get; } = new();
-    public BusMixControl Transmission { get; } = new();
+    public BusMixControl A1 { get; } = new();
+    public BusMixControl A2 { get; } = new();
+    public BusMixControl A3 { get; } = new();
+    public BusMixControl B1 { get; } = new();
+    public BusMixControl B2 { get; } = new();
 
-    public BusMixControl Get(AudioBusId bus)
-        => bus == AudioBusId.Monitor ? Monitor : Transmission;
+    public BusMixControl Get(AudioBusId bus) => bus switch
+    {
+        AudioBusId.A1 => A1,
+        AudioBusId.A2 => A2,
+        AudioBusId.A3 => A3,
+        AudioBusId.B1 => B1,
+        _ => B2
+    };
 }

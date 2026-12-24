@@ -59,7 +59,10 @@ public sealed class SoundboardCoordinator : IDisposable
         try
         {
             Playback.PruneFinished();
-            Playback.Play(item.Entry, _vm.MonitorOutputId, _vm.TransmissionOutputId);
+            var outputs = new Dictionary<AudioBusId, string>();
+            if (!string.IsNullOrWhiteSpace(_vm.MonitorOutputId)) outputs[AudioBusId.A1] = _vm.MonitorOutputId!;
+            if (!string.IsNullOrWhiteSpace(_vm.TransmissionOutputId)) outputs[AudioBusId.B1] = _vm.TransmissionOutputId!;
+            Playback.Play(item.Entry, outputs);
             item.NotifyPlaying();
         }
         catch (Exception ex) { _vm.SetNotice(ex.Message); }

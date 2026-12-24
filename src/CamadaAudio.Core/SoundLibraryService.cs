@@ -10,9 +10,24 @@ public sealed class SoundEntry
     public string FilePath { get; set; } = string.Empty;
     public bool RouteMonitor { get; set; } = true;
     public bool RouteTransmission { get; set; }
+    public bool RouteA2 { get; set; }
+    public bool RouteA3 { get; set; }
+    public bool RouteB2 { get; set; }
     public bool Loop { get; set; }
     public float Volume { get; set; } = 1f;
     public string? Hotkey { get; set; }
+
+    /// <summary>Barramentos nos quais este áudio é reproduzido (A1 = Monitor, B1 = Transmissão).</summary>
+    public IReadOnlyList<AudioBusId> GetRoutes()
+    {
+        var routes = new List<AudioBusId>();
+        if (RouteMonitor) routes.Add(AudioBusId.A1);
+        if (RouteA2) routes.Add(AudioBusId.A2);
+        if (RouteA3) routes.Add(AudioBusId.A3);
+        if (RouteTransmission) routes.Add(AudioBusId.B1);
+        if (RouteB2) routes.Add(AudioBusId.B2);
+        return routes;
+    }
 }
 
 /// <summary>Copies imported clips into a managed library folder and persists metadata as JSON.</summary>

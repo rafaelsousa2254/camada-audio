@@ -41,8 +41,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public MainViewModel()
     {
         _mixer = new BusMixer();
-        _mixer.Monitor.Volume = 0.8f;
-        _mixer.Monitor.Routed = true;
+        _mixer.A1.Volume = 0.8f;
+        _mixer.A1.Routed = true;
         _engine = new MicrophoneAudioEngine(_mixer);
         _soundboard = new SoundboardCoordinator(this, _mixer);
         _profiles = new ProfilesCoordinator(this);
@@ -81,8 +81,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _soundboard.Reload();
         _engine.BusLevelChanged += (_, args) => Application.Current?.Dispatcher.BeginInvoke(() =>
         {
-            if (args.Bus == AudioBusId.Monitor) MonitorLevel = args.Level * 100;
-            else TransmissionLevel = args.Level * 100;
+            if (args.Bus == AudioBusId.A1) MonitorLevel = args.Level * 100;
+            else if (args.Bus == AudioBusId.B1) TransmissionLevel = args.Level * 100;
         });
         _engine.InputLevelChanged += (_, level) =>
             Application.Current?.Dispatcher.BeginInvoke(() => InputLevel = level * 100);
@@ -206,12 +206,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public double TransmissionLevel { get => _transmissionLevel; private set { _transmissionLevel = value; OnChanged(); } }
     public double InputLevel { get => _inputLevel; private set { _inputLevel = value; OnChanged(); } }
     public double InputGain { get => _inputGain; set { _inputGain = value; _engine.InputGainDb = (float)value; OnChanged(); } }
-    public double MonitorVolume { get => _mixer.Monitor.Volume; set { _mixer.Monitor.Volume = (float)value; OnChanged(); } }
-    public double TransmissionVolume { get => _mixer.Transmission.Volume; set { _mixer.Transmission.Volume = (float)value; OnChanged(); } }
-    public bool MonitorRouted { get => _mixer.Monitor.Routed; set { _mixer.Monitor.Routed = value; OnChanged(); UpdateCommands(); } }
-    public bool TransmissionRouted { get => _mixer.Transmission.Routed; set { _mixer.Transmission.Routed = value; OnChanged(); UpdateCommands(); } }
-    public bool MonitorMuted { get => _mixer.Monitor.Muted; set { _mixer.Monitor.Muted = value; OnChanged(); } }
-    public bool TransmissionMuted { get => _mixer.Transmission.Muted; set { _mixer.Transmission.Muted = value; OnChanged(); } }
+    public double MonitorVolume { get => _mixer.A1.Volume; set { _mixer.A1.Volume = (float)value; OnChanged(); } }
+    public double TransmissionVolume { get => _mixer.B1.Volume; set { _mixer.B1.Volume = (float)value; OnChanged(); } }
+    public bool MonitorRouted { get => _mixer.A1.Routed; set { _mixer.A1.Routed = value; OnChanged(); UpdateCommands(); } }
+    public bool TransmissionRouted { get => _mixer.B1.Routed; set { _mixer.B1.Routed = value; OnChanged(); UpdateCommands(); } }
+    public bool MonitorMuted { get => _mixer.A1.Muted; set { _mixer.A1.Muted = value; OnChanged(); } }
+    public bool TransmissionMuted { get => _mixer.B1.Muted; set { _mixer.B1.Muted = value; OnChanged(); } }
     public bool Busy { get => _busy; internal set { _busy = value; OnChanged(); UpdateCommands(); } }
     public bool IsRunning => _engine.IsRunning;
     public bool DeviceSelectionEnabled => !IsRunning;
@@ -279,7 +279,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             _engine.InputGainDb = (float)InputGain;
             var systemId = SystemCaptureEnabled ? SelectedSystemOutput?.Id : null;
-            _engine.Start(SelectedInput.Id, SelectedMonitorOutput?.Id, SelectedTransmissionOutput?.Id, systemId);
+            var outputs = new Dictionary<AudioBusId, string>();
+            if (!string.IsNullOrWhiteSpace(MonitorOutputId)) outputs[AudioBusId.A1] = MonitorOutputId!;
+            if (!string.IsNullOrWhiteSpace(TransmissionOutputId)) outputs[AudioBusId.B1] = TransmissionOutputId!;
+            _engine.Start(SelectedInput.Id, outputs, systemId);
             MonitorLevel = TransmissionLevel = InputLevel = 0;
             Status = "Roteamento ativo";
             StatusDetail = systemId is null

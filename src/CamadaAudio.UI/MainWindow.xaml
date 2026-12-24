@@ -163,7 +163,7 @@
                                     </Style>
                                 </Ellipse.Style>
                             </Ellipse>
-                            <TextBlock Text="  WASAPI · 2 Barramentos" FontSize="11"
+                            <TextBlock Text="  WASAPI · 5 Barramentos" FontSize="11"
                                        Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
                         <TextBlock Text="NAudio 2.2.1 · período 60 ms" FontSize="10"
