@@ -45,12 +45,22 @@ public partial class MainWindow : Window
     {
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd == IntPtr.Zero) return;
-        var dark = ThemeService.IsLight ? 0 : 1;
+        var light = ThemeService.IsLight;
+        var dark = light ? 0 : 1;
         if (DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkMode, ref dark, sizeof(int)) != 0)
             DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkModeBefore20H1, ref dark, sizeof(int));
+        // attr20=0 volta ao tema do sistema (escuro) neste Windows: fixamos caption/texto na mão.
+        // COLORREF = 0x00BBGGRR.
+        var caption = light ? 0x00FFFFFF : 0x00000000;
+        DwmSetWindowAttribute(hwnd, DwmwaCaptionColor, ref caption, sizeof(int));
+        var text = light ? 0x00000000 : 0x00FFFFFF;
+        DwmSetWindowAttribute(hwnd, DwmwaTextColor, ref text, sizeof(int));
         // SWP_NOSIZE|NOMOVE|NOZORDER|NOACTIVATE|FRAMECHANGED: obriga o DWM a repintar a caption.
         SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, 0x0037);
     }
+
+    private const int DwmwaCaptionColor = 35;
+    private const int DwmwaTextColor = 36;
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);

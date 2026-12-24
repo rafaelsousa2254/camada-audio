@@ -14,22 +14,13 @@
             <ColumnDefinition Width="300"/>
         </Grid.ColumnDefinitions>
 
-        <!-- ==================== CANAIS (console de 5 faixas) ==================== -->
-        <Grid Grid.Row="0" Grid.Column="0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1*"/>
-                    <ColumnDefinition Width="10"/>
-                    <ColumnDefinition Width="1*"/>
-                    <ColumnDefinition Width="10"/>
-                    <ColumnDefinition Width="1*"/>
-                    <ColumnDefinition Width="10"/>
-                    <ColumnDefinition Width="1*"/>
-                    <ColumnDefinition Width="10"/>
-                    <ColumnDefinition Width="1*"/>
-                </Grid.ColumnDefinitions>
+        <!-- ==================== CANAIS (console de faixas, largura fixa + rolagem horizontal) ==================== -->
+        <ScrollViewer Grid.Row="0" Grid.Column="0" HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Disabled" Focusable="False">
+            <StackPanel Orientation="Horizontal">
 
                 <!-- 01 · MICROFONE -->
-                <views:ChannelStrip Grid.Column="0" Number="01" Title="MICROFONE" Footer="{Binding RunLabel}"
+                <views:ChannelStrip Width="190" Margin="0,0,8,0" Number="01" Title="MICROFONE" Footer="{Binding RunLabel}"
                                     Accent="{DynamicResource AccentBrush}" AccentDim="{DynamicResource AccentDimBrush}"
                                     Badge="CAPTURA" BadgeBackground="{DynamicResource GreenDimBrush}"
                                     BadgeForeground="{DynamicResource GreenBrush}"><views:ChannelStrip.Body>
@@ -78,7 +69,7 @@
                             </StackPanel>
 
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                <StackPanel Margin="0,0,10,0">
+                                <StackPanel Margin="0,0,8,0">
                                     <TextBlock Text="+12" FontSize="8" HorizontalAlignment="Center"
                                                Foreground="{DynamicResource MutedBrush}"/>
                                     <Slider Style="{StaticResource Fader}" Height="188" Minimum="-36" Maximum="12"
@@ -101,7 +92,7 @@
                 </views:ChannelStrip>
 
                 <!-- 02 · VOZ (pipeline de efeitos) -->
-                <views:ChannelStrip Grid.Column="2" Number="02" Title="VOZ"
+                <views:ChannelStrip Width="190" Margin="0,0,8,0" Number="02" Title="VOZ"
                                     Footer="Pipeline ativo só no microfone"
                                     Accent="{DynamicResource CyanBrush}" AccentDim="{DynamicResource CyanDimBrush}"
                                     Badge="EFEITOS" BadgeBackground="{DynamicResource CyanDimBrush}"
@@ -210,7 +201,7 @@
                 </views:ChannelStrip>
 
                 <!-- 03 · SISTEMA (loopback) -->
-                <views:ChannelStrip Grid.Column="4" Number="03" Title="SISTEMA" Footer="LOOPBACK · WASAPI"
+                <views:ChannelStrip Width="190" Margin="0,0,8,0" Number="03" Title="SISTEMA" Footer="LOOPBACK · WASAPI"
                                     Accent="{DynamicResource GreenBrush}" AccentDim="{DynamicResource GreenDimBrush}"
                                     Badge="LOOPBACK" BadgeBackground="{DynamicResource GreenDimBrush}"
                                     BadgeForeground="{DynamicResource GreenBrush}"><views:ChannelStrip.Body>
@@ -235,7 +226,7 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center">
-                                <StackPanel Margin="0,0,10,0">
+                                <StackPanel Margin="0,0,8,0">
                                     <TextBlock Text="100%" FontSize="8" HorizontalAlignment="Center"
                                                Foreground="{DynamicResource MutedBrush}"/>
                                     <Slider Style="{StaticResource Fader}" Height="150" Minimum="0" Maximum="1"
@@ -257,7 +248,7 @@
                 </views:ChannelStrip>
 
                 <!-- 04 · BIBLIOTECA (soundboard) -->
-                <views:ChannelStrip Grid.Column="6" Number="04" Title="BIBLIOTECA" Footer="Soundboard"
+                <views:ChannelStrip Width="190" Margin="0,0,8,0" Number="04" Title="BIBLIOTECA" Footer="Soundboard"
                                     Accent="{DynamicResource OrangeBrush}" AccentDim="{DynamicResource OrangeDimBrush}"
                                     Badge="{Binding Sounds.Count}"
                                     BadgeBackground="{DynamicResource OrangeDimBrush}"
@@ -312,7 +303,7 @@
                 </views:ChannelStrip>
 
                 <!-- 05 · SPOTIFY: canal ainda sem captura por aplicativo (Etapa 6) — desligado de verdade. -->
-                <views:ChannelStrip Grid.Column="8" Number="05" Title="SPOTIFY"
+                <views:ChannelStrip Width="190" Margin="0,0,8,0" Number="05" Title="SPOTIFY"
                                     Footer="Em breve · captura por aplicativo"
                                     Accent="{DynamicResource YellowBrush}" AccentDim="{DynamicResource YellowDimBrush}"
                                     Badge="DESLIGADO" BadgeBackground="{DynamicResource PanelAltBrush}"
@@ -330,7 +321,7 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center">
-                                <StackPanel Margin="0,0,10,0">
+                                <StackPanel Margin="0,0,8,0">
                                     <TextBlock Text="100%" FontSize="8" HorizontalAlignment="Center"
                                                Foreground="{DynamicResource MutedBrush}"/>
                                     <Slider Style="{StaticResource Fader}" Height="150" Minimum="0" Maximum="1"
@@ -348,7 +339,8 @@
                     </StackPanel>
                 </views:ChannelStrip.Body>
                 </views:ChannelStrip>
-        </Grid>
+            </StackPanel>
+        </ScrollViewer>
 
         <!-- ==================== MASTERS: MONITOR E TRANSMISSÃO ==================== -->
         <StackPanel Grid.Row="0" Grid.Column="2">
