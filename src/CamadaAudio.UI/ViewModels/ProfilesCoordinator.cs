@@ -90,15 +90,29 @@ public sealed class ProfilesCoordinator
         MonitorOutputId = _vm.SelectedMonitorOutput?.Id,
         TransmissionOutputId = _vm.SelectedTransmissionOutput?.Id,
         SystemOutputId = _vm.SelectedSystemOutput?.Id,
+        A2OutputId = _vm.SelectedA2Output?.Id,
+        A3OutputId = _vm.SelectedA3Output?.Id,
+        B2OutputId = _vm.SelectedB2Output?.Id,
         SystemCaptureEnabled = _vm.SystemCaptureEnabled,
+        SpotifyCaptureEnabled = _vm.SpotifyCaptureEnabled,
         SystemVolume = (float)_vm.SystemVolume,
+        SpotifyVolume = (float)_vm.SpotifyVolume,
         InputGainDb = (float)_vm.InputGain,
         MonitorVolume = (float)_vm.MonitorVolume,
         TransmissionVolume = (float)_vm.TransmissionVolume,
+        A2Volume = (float)_vm.A2Volume,
+        A3Volume = (float)_vm.A3Volume,
+        B2Volume = (float)_vm.B2Volume,
         MonitorRouted = _vm.MonitorRouted,
         TransmissionRouted = _vm.TransmissionRouted,
+        A2Routed = _vm.A2Routed,
+        A3Routed = _vm.A3Routed,
+        B2Routed = _vm.B2Routed,
         MonitorMuted = _vm.MonitorMuted,
         TransmissionMuted = _vm.TransmissionMuted,
+        A2Muted = _vm.A2Muted,
+        A3Muted = _vm.A3Muted,
+        B2Muted = _vm.B2Muted,
         GateEnabled = _vm.GateEnabled,
         GateThresholdDb = (float)_vm.GateThresholdDb,
         CompressorEnabled = _vm.CompressorEnabled,
@@ -118,15 +132,29 @@ public sealed class ProfilesCoordinator
         _vm.SelectedMonitorOutput = _vm.Outputs.FirstOrDefault(x => x.Id == settings.MonitorOutputId) ?? _vm.SelectedMonitorOutput;
         _vm.SelectedTransmissionOutput = _vm.Outputs.FirstOrDefault(x => x.Id == settings.TransmissionOutputId) ?? _vm.SelectedTransmissionOutput;
         _vm.SelectedSystemOutput = _vm.Outputs.FirstOrDefault(x => x.Id == settings.SystemOutputId) ?? _vm.SelectedSystemOutput;
+        _vm.SelectedA2Output = _vm.Outputs.FirstOrDefault(x => x.Id == settings.A2OutputId) ?? _vm.SelectedA2Output;
+        _vm.SelectedA3Output = _vm.Outputs.FirstOrDefault(x => x.Id == settings.A3OutputId) ?? _vm.SelectedA3Output;
+        _vm.SelectedB2Output = _vm.Outputs.FirstOrDefault(x => x.Id == settings.B2OutputId) ?? _vm.SelectedB2Output;
         _vm.SystemCaptureEnabled = settings.SystemCaptureEnabled;
+        _vm.SpotifyCaptureEnabled = settings.SpotifyCaptureEnabled;
         _vm.InputGain = settings.InputGainDb;
         _vm.MonitorVolume = settings.MonitorVolume;
         _vm.TransmissionVolume = settings.TransmissionVolume;
+        _vm.A2Volume = settings.A2Volume;
+        _vm.A3Volume = settings.A3Volume;
+        _vm.B2Volume = settings.B2Volume;
         _vm.SystemVolume = settings.SystemVolume;
+        _vm.SpotifyVolume = settings.SpotifyVolume;
         _vm.MonitorRouted = settings.MonitorRouted;
         _vm.TransmissionRouted = settings.TransmissionRouted;
+        _vm.A2Routed = settings.A2Routed;
+        _vm.A3Routed = settings.A3Routed;
+        _vm.B2Routed = settings.B2Routed;
         _vm.MonitorMuted = settings.MonitorMuted;
         _vm.TransmissionMuted = settings.TransmissionMuted;
+        _vm.A2Muted = settings.A2Muted;
+        _vm.A3Muted = settings.A3Muted;
+        _vm.B2Muted = settings.B2Muted;
         _vm.GateEnabled = settings.GateEnabled;
         _vm.GateThresholdDb = settings.GateThresholdDb;
         _vm.CompressorEnabled = settings.CompressorEnabled;

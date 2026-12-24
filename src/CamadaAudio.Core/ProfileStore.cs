@@ -10,15 +10,29 @@ public sealed class ProfileSettings
     public string? MonitorOutputId { get; set; }
     public string? TransmissionOutputId { get; set; }
     public string? SystemOutputId { get; set; }
+    public string? A2OutputId { get; set; }
+    public string? A3OutputId { get; set; }
+    public string? B2OutputId { get; set; }
     public bool SystemCaptureEnabled { get; set; }
+    public bool SpotifyCaptureEnabled { get; set; }
     public float SystemVolume { get; set; } = 1f;
+    public float SpotifyVolume { get; set; } = 1f;
     public float InputGainDb { get; set; }
     public float MonitorVolume { get; set; } = 1f;
     public float TransmissionVolume { get; set; } = 1f;
+    public float A2Volume { get; set; } = 1f;
+    public float A3Volume { get; set; } = 1f;
+    public float B2Volume { get; set; } = 1f;
     public bool MonitorRouted { get; set; } = true;
     public bool TransmissionRouted { get; set; }
+    public bool A2Routed { get; set; }
+    public bool A3Routed { get; set; }
+    public bool B2Routed { get; set; }
     public bool MonitorMuted { get; set; }
     public bool TransmissionMuted { get; set; }
+    public bool A2Muted { get; set; }
+    public bool A3Muted { get; set; }
+    public bool B2Muted { get; set; }
     public bool GateEnabled { get; set; }
     public float GateThresholdDb { get; set; } = -45f;
     public bool CompressorEnabled { get; set; }
