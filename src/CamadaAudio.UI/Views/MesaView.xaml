@@ -1,0 +1,446 @@
+<UserControl x:Class="CamadaAudio.UI.Views.MesaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:CamadaAudio.UI.Views">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" MinHeight="330"/>
+            <RowDefinition Height="12"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="300"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ==================== CANAIS (console de 5 faixas) ==================== -->
+        <Grid Grid.Row="0" Grid.Column="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="1*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="1*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="1*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="1*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 01 · MICROFONE -->
+                <views:ChannelStrip Grid.Column="0" Number="01" Title="MICROFONE" Footer="{Binding RunLabel}"
+                                    Accent="{DynamicResource AccentBrush}" AccentDim="{DynamicResource AccentDimBrush}"
+                                    Badge="CAPTURA" BadgeBackground="{DynamicResource GreenDimBrush}"
+                                    BadgeForeground="{DynamicResource GreenBrush}"><views:ChannelStrip.Body>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel>
+                            <TextBlock Text="DISPOSITIVO DE ENTRADA" Style="{StaticResource SectionLabel}"/>
+                            <ComboBox ItemsSource="{Binding Inputs}" SelectedItem="{Binding SelectedInput}"
+                                      IsEnabled="{Binding DeviceSelectionEnabled}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <!-- VU real + fader vertical de ganho (estilo console). -->
+                        <Grid Grid.Row="1" Margin="0,16,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" VerticalAlignment="Bottom">
+                                <Border Width="12" Height="188" Background="{DynamicResource WellBrush}" CornerRadius="3">
+                                    <Border VerticalAlignment="Bottom" CornerRadius="3"
+                                            Height="{Binding InputLevel, Mode=OneWay}">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
+                                                <GradientStop Color="#19D889" Offset="0"/>
+                                                <GradientStop Color="#FFD400" Offset="0.72"/>
+                                                <GradientStop Color="#FF4D4F" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                </Border>
+                                <TextBlock Text="VU" FontSize="8" HorizontalAlignment="Center" Margin="0,4,0,0"
+                                           Foreground="{DynamicResource MutedBrush}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <StackPanel Margin="0,0,10,0">
+                                    <TextBlock Text="+12" FontSize="8" HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource MutedBrush}"/>
+                                    <Slider Style="{StaticResource Fader}" Height="188" Minimum="-36" Maximum="12"
+                                            Tag="{DynamicResource AccentBrush}"
+                                            Value="{Binding InputGain, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <TextBlock Text="-36" FontSize="8" HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource MutedBrush}"/>
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="GANHO" Style="{StaticResource SectionLabel}"/>
+                                    <TextBlock Text="{Binding InputGain, StringFormat={}{0:0.#}}"
+                                               FontSize="17" FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentBrush}"/>
+                                    <TextBlock Text="dB" FontSize="9" Foreground="{DynamicResource MutedBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </views:ChannelStrip.Body>
+                </views:ChannelStrip>
+
+                <!-- 02 · VOZ (pipeline de efeitos) -->
+                <views:ChannelStrip Grid.Column="2" Number="02" Title="VOZ"
+                                    Footer="Pipeline ativo só no microfone"
+                                    Accent="{DynamicResource CyanBrush}" AccentDim="{DynamicResource CyanDimBrush}"
+                                    Badge="EFEITOS" BadgeBackground="{DynamicResource CyanDimBrush}"
+                                    BadgeForeground="{DynamicResource CyanBrush}"><views:ChannelStrip.Body>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="PROCESSAMENTO" Style="{StaticResource SectionLabel}"/>
+                        <WrapPanel Margin="0,8,0,0">
+                            <Border Background="{DynamicResource PanelAltBrush}" CornerRadius="4" Padding="7,4" Margin="0,0,6,6">
+                                <TextBlock Text="GATE" FontSize="9.5" FontWeight="Bold">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding GateEnabled}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource GreenBrush}"/>
+                                            </DataTrigger>
+                                            </Style.Triggers>
+                                        
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Border>
+                            <Border Background="{DynamicResource PanelAltBrush}" CornerRadius="4" Padding="7,4" Margin="0,0,6,6">
+                                <TextBlock Text="COMP" FontSize="9.5" FontWeight="Bold">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding CompressorEnabled}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource GreenBrush}"/>
+                                            </DataTrigger>
+                                            </Style.Triggers>
+                                        
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Border>
+                            <Border Background="{DynamicResource PanelAltBrush}" CornerRadius="4" Padding="7,4" Margin="0,0,6,6">
+                                <TextBlock Text="EQ" FontSize="9.5" FontWeight="Bold">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding EqEnabled}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource GreenBrush}"/>
+                                            </DataTrigger>
+                                            </Style.Triggers>
+                                        
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Border>
+                            <Border Background="{DynamicResource PanelAltBrush}" CornerRadius="4" Padding="7,4" Margin="0,0,6,6">
+                                <TextBlock Text="PAN" FontSize="9.5" FontWeight="Bold">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding PanEnabled}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource GreenBrush}"/>
+                                            </DataTrigger>
+                                            </Style.Triggers>
+                                        
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Border>
+                        </WrapPanel>
+                        <TextBlock Text="Gate, compressor, EQ e pan alteram apenas a voz capturada."
+                                   FontSize="10" Foreground="{DynamicResource MutedBrush}"
+                                   TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        <!-- Parâmetros reais do pipeline (somente leitura aqui; ajuste na aba Efeitos). -->
+                        <Border Background="{DynamicResource PanelAltBrush}" CornerRadius="6" Padding="10,8" Margin="0,10,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="Gate" FontSize="10" Foreground="{DynamicResource MutedBrush}"/>
+                                    <TextBlock FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Right"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               Text="{Binding GateThresholdDb, StringFormat={}{0:0.#} dB}"/>
+                                </Grid>
+                                <Grid Margin="0,3,0,0">
+                                    <TextBlock Text="Compressor" FontSize="10" Foreground="{DynamicResource MutedBrush}"/>
+                                    <TextBlock FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Right"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               Text="{Binding CompressorRatio, StringFormat={}{0:0.#}:1}"/>
+                                </Grid>
+                                <Grid Margin="0,3,0,0">
+                                    <TextBlock Text="EQ médios" FontSize="10" Foreground="{DynamicResource MutedBrush}"/>
+                                    <TextBlock FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Right"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               Text="{Binding EqMidGainDb, StringFormat={}{0:0.#} dB}"/>
+                                </Grid>
+                                <Grid Margin="0,3,0,0">
+                                    <TextBlock Text="Pan" FontSize="10" Foreground="{DynamicResource MutedBrush}"/>
+                                    <TextBlock FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Right"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               Text="{Binding Pan, StringFormat={}{0:P0}}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <Button Content="Abrir efeitos  →" Command="{Binding NavigateCommand}"
+                                CommandParameter="Efeitos" Style="{StaticResource GhostButton}"
+                                HorizontalAlignment="Stretch" Margin="0,12,0,0"/>
+                    </StackPanel>
+                </views:ChannelStrip.Body>
+                </views:ChannelStrip>
+
+                <!-- 03 · SISTEMA (loopback) -->
+                <views:ChannelStrip Grid.Column="4" Number="03" Title="SISTEMA" Footer="LOOPBACK · WASAPI"
+                                    Accent="{DynamicResource GreenBrush}" AccentDim="{DynamicResource GreenDimBrush}"
+                                    Badge="LOOPBACK" BadgeBackground="{DynamicResource GreenDimBrush}"
+                                    BadgeForeground="{DynamicResource GreenBrush}"><views:ChannelStrip.Body>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="ÁUDIO DO PC" Style="{StaticResource SectionLabel}"/>
+                        <CheckBox Content="Capturar o que toca no PC" FontSize="11" Margin="0,8,0,0"
+                                  IsChecked="{Binding SystemCaptureEnabled}"
+                                  IsEnabled="{Binding DeviceSelectionEnabled}"/>
+                        <ComboBox ItemsSource="{Binding Outputs}" SelectedItem="{Binding SelectedSystemOutput}"
+                                  IsEnabled="{Binding DeviceSelectionEnabled}" Margin="0,8,0,0"
+                                  Visibility="{Binding SystemCaptureEnabled, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Grid Margin="0,14,0,0"
+                              Visibility="{Binding SystemCaptureEnabled, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center">
+                                <StackPanel Margin="0,0,10,0">
+                                    <TextBlock Text="100%" FontSize="8" HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource MutedBrush}"/>
+                                    <Slider Style="{StaticResource Fader}" Height="150" Minimum="0" Maximum="1"
+                                            Tag="{DynamicResource GreenBrush}"
+                                            Value="{Binding SystemVolume, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <TextBlock Text="0%" FontSize="8" HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource MutedBrush}"/>
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="VOLUME" Style="{StaticResource SectionLabel}"/>
+                                    <TextBlock Text="{Binding SystemVolume, StringFormat={}{0:P0}}"
+                                               FontSize="17" FontWeight="Bold"
+                                               Foreground="{DynamicResource GreenBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </views:ChannelStrip.Body>
+                </views:ChannelStrip>
+
+                <!-- 04 · BIBLIOTECA (soundboard) -->
+                <views:ChannelStrip Grid.Column="6" Number="04" Title="BIBLIOTECA" Footer="Soundboard"
+                                    Accent="{DynamicResource OrangeBrush}" AccentDim="{DynamicResource OrangeDimBrush}"
+                                    Badge="{Binding Sounds.Count}"
+                                    BadgeBackground="{DynamicResource OrangeDimBrush}"
+                                    BadgeForeground="{DynamicResource OrangeBrush}"><views:ChannelStrip.Body>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="TOQUE UM SOM" Style="{StaticResource SectionLabel}"/>
+                        <ListBox Grid.Row="1" ItemsSource="{Binding Sounds}" Background="Transparent"
+                                 BorderThickness="0" Padding="0" Margin="0,6,0,0" MaxHeight="248"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Margin" Value="0,0,0,5"/>
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource PanelAltBrush}" CornerRadius="6" Padding="8,6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Name}" FontSize="10.5" FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="1" Content="▶" Width="28" Height="24" Padding="0"
+                                                    Style="{StaticResource SecondaryButton}"
+                                                    Command="{Binding DataContext.PlaySoundCommand,
+                                                                      RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                            <Button Content="Parar" Command="{Binding StopAllCommand}"
+                                    Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
+                            <Button Content="Abrir" Command="{Binding NavigateCommand}" CommandParameter="Biblioteca"
+                                    Style="{StaticResource GhostButton}"/>
+                        </StackPanel>
+                    </Grid>
+                </views:ChannelStrip.Body>
+                </views:ChannelStrip>
+
+                <!-- 05 · SPOTIFY: canal ainda sem captura por aplicativo (Etapa 6) — desligado de verdade. -->
+                <views:ChannelStrip Grid.Column="8" Number="05" Title="SPOTIFY"
+                                    Footer="Em breve · captura por aplicativo"
+                                    Accent="{DynamicResource YellowBrush}" AccentDim="{DynamicResource YellowDimBrush}"
+                                    Badge="DESLIGADO" BadgeBackground="{DynamicResource PanelAltBrush}"
+                                    BadgeForeground="{DynamicResource MutedBrush}" IsEnabled="False"><views:ChannelStrip.Body>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="CAPTURA POR APLICATIVO" Style="{StaticResource SectionLabel}"/>
+                        <Border Background="{DynamicResource WellBrush}" BorderBrush="{DynamicResource LineStrongBrush}"
+                                BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,8,0,0">
+                            <TextBlock Text="Integração com Spotify e outros apps chega na Etapa 6. Até lá este canal fica desligado."
+                                       FontSize="10" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
+                        </Border>
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center">
+                                <StackPanel Margin="0,0,10,0">
+                                    <TextBlock Text="100%" FontSize="8" HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource MutedBrush}"/>
+                                    <Slider Style="{StaticResource Fader}" Height="150" Minimum="0" Maximum="1"
+                                            Tag="{DynamicResource YellowBrush}" Value="0" IsEnabled="False"/>
+                                    <TextBlock Text="0%" FontSize="8" HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource MutedBrush}"/>
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="VOLUME DO CANAL" Style="{StaticResource SectionLabel}"/>
+                                    <TextBlock Text="—" FontSize="17" FontWeight="Bold"
+                                               Foreground="{DynamicResource MutedBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </views:ChannelStrip.Body>
+                </views:ChannelStrip>
+        </Grid>
+
+        <!-- ==================== MASTERS: MONITOR E TRANSMISSÃO ==================== -->
+        <StackPanel Grid.Row="0" Grid.Column="2">
+            <views:BusMasterCard Title="Monitor" Subtitle="O que você escuta" Icon="◖"
+                                 PanelBackground="{DynamicResource GreenDimBrush}" PanelBorder="{DynamicResource GreenBrush}"
+                                 Accent="{DynamicResource GreenBrush}" MeterBackground="{DynamicResource GreenDimBrush}"
+                                 Volume="{Binding MonitorVolume, Mode=TwoWay}"
+                                 Level="{Binding MonitorLevel, Mode=OneWay}"
+                                 Outputs="{Binding Outputs}"
+                                 SelectedOutput="{Binding SelectedMonitorOutput, Mode=TwoWay}"
+                                 DevicesEnabled="{Binding DeviceSelectionEnabled}"
+                                 Muted="{Binding MonitorMuted, Mode=TwoWay}"
+                                 Routed="{Binding MonitorRouted, Mode=TwoWay}"
+                                 RouteEnabled="{Binding MonitorRouteEnabled}"
+                                 Margin="0,0,0,10"/>
+            <views:BusMasterCard Title="Transmissão" Subtitle="O que os outros recebem" Icon="⌁"
+                                 PanelBackground="{DynamicResource CyanDimBrush}" PanelBorder="{DynamicResource CyanBrush}"
+                                 Accent="{DynamicResource CyanBrush}" MeterBackground="{DynamicResource CyanDimBrush}"
+                                 Volume="{Binding TransmissionVolume, Mode=TwoWay}"
+                                 Level="{Binding TransmissionLevel, Mode=OneWay}"
+                                 Outputs="{Binding Outputs}"
+                                 SelectedOutput="{Binding SelectedTransmissionOutput, Mode=TwoWay}"
+                                 DevicesEnabled="{Binding DeviceSelectionEnabled}"
+                                 Muted="{Binding TransmissionMuted, Mode=TwoWay}"
+                                 Routed="{Binding TransmissionRouted, Mode=TwoWay}"
+                                 RouteEnabled="{Binding TransmissionRouteEnabled}"/>
+        </StackPanel>
+
+        <!-- ==================== AÇÕES E ESTADO ==================== -->
+        <Grid Grid.Row="2" Grid.ColumnSpan="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.1*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="1.1*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="0.8*"/>
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="1" CornerRadius="10" Padding="16">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Biblioteca de áudios" FontSize="14" FontWeight="SemiBold"/>
+                    <TextBlock Grid.Row="1" Text="Reproduza sons pela saída local ou pela transmissão." FontSize="11"
+                               Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Importar áudio" Command="{Binding ImportSoundsCommand}"
+                                Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"/>
+                        <Button Content="Abrir biblioteca" Command="{Binding NavigateCommand}" CommandParameter="Biblioteca"
+                                Style="{StaticResource PrimaryButton}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Border Grid.Column="2" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="1" CornerRadius="10" Padding="16">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Controles rápidos" FontSize="14" FontWeight="SemiBold"/>
+                    <UniformGrid Grid.Row="1" Columns="2" Rows="2" Margin="0,12,0,0">
+                        <Button Content="Iniciar motor" Command="{Binding StartCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,6,6"/>
+                        <Button Content="Parar motor" Command="{Binding StopCommand}" Style="{StaticResource SecondaryButton}" Margin="6,0,0,6"/>
+                        <Button Content="Atualizar dispositivos" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButton}" Margin="0,6,6,0"/>
+                        <Button Content="Parar sons" Command="{Binding StopAllCommand}" Style="{StaticResource SecondaryButton}" Margin="6,6,0,0"/>
+                    </UniformGrid>
+                </Grid>
+            </Border>
+            <Border Grid.Column="4" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="1" CornerRadius="10" Padding="16">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="9" Height="9" Fill="{DynamicResource GreenBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="Estado do sistema" FontSize="14" FontWeight="SemiBold" Margin="8,0,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Status}" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentBrush}"/>
+                        <TextBlock Text="{Binding StatusDetail}" FontSize="10" Foreground="{DynamicResource MutedBrush}"
+                                   TextWrapping="Wrap" MaxHeight="42" Margin="0,5,0,10"/>
+                        <TextBlock Text="WASAPI · NAudio 2.2.1" FontSize="10" Foreground="{DynamicResource MutedBrush}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -8,6 +8,7 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <Grid>
                 <StackPanel Orientation="Horizontal">
@@ -40,6 +41,21 @@
                              Value="{Binding Level, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}"
                              Foreground="{Binding Accent, RelativeSource={RelativeSource AncestorType=UserControl}}"
                              Background="{Binding MeterBackground, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+            </Grid>
+
+            <!-- Mute e rota do barramento (estados reais do BusMixer). -->
+            <Grid Grid.Row="4" Margin="0,10,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <CheckBox Grid.Column="0" Style="{StaticResource MuteCheck}" Content="MUTE"
+                          IsChecked="{Binding Muted, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"/>
+                <CheckBox Grid.Column="2" Style="{StaticResource RouteCheck}" Content="ROTEADO"
+                          VerticalAlignment="Center"
+                          IsEnabled="{Binding RouteEnabled, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                          IsChecked="{Binding Routed, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"/>
             </Grid>
         </Grid>
     </Border>

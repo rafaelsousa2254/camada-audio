@@ -23,6 +23,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private string _statusDetail = "Escolha os barramentos que receberão o microfone.";
     private double _monitorLevel;
     private double _transmissionLevel;
+    private double _inputLevel;
     private double _inputGain;
     private bool _busy;
     private bool _systemCaptureEnabled;
@@ -83,6 +84,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             if (args.Bus == AudioBusId.Monitor) MonitorLevel = args.Level * 100;
             else TransmissionLevel = args.Level * 100;
         });
+        _engine.InputLevelChanged += (_, level) =>
+            Application.Current?.Dispatcher.BeginInvoke(() => InputLevel = level * 100);
         _engine.Faulted += (_, message) => Application.Current?.Dispatcher.BeginInvoke(() => HandleFault(message));
         _ = RefreshAsync();
     }
@@ -180,6 +183,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public string StatusDetail { get => _statusDetail; private set { _statusDetail = value; OnChanged(); } }
     public double MonitorLevel { get => _monitorLevel; private set { _monitorLevel = value; OnChanged(); } }
     public double TransmissionLevel { get => _transmissionLevel; private set { _transmissionLevel = value; OnChanged(); } }
+    public double InputLevel { get => _inputLevel; private set { _inputLevel = value; OnChanged(); } }
     public double InputGain { get => _inputGain; set { _inputGain = value; _engine.InputGainDb = (float)value; OnChanged(); } }
     public double MonitorVolume { get => _mixer.Monitor.Volume; set { _mixer.Monitor.Volume = (float)value; OnChanged(); } }
     public double TransmissionVolume { get => _mixer.Transmission.Volume; set { _mixer.Transmission.Volume = (float)value; OnChanged(); } }
@@ -255,7 +259,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             _engine.InputGainDb = (float)InputGain;
             var systemId = SystemCaptureEnabled ? SelectedSystemOutput?.Id : null;
             _engine.Start(SelectedInput.Id, SelectedMonitorOutput?.Id, SelectedTransmissionOutput?.Id, systemId);
-            MonitorLevel = TransmissionLevel = 0;
+            MonitorLevel = TransmissionLevel = InputLevel = 0;
             Status = "Roteamento ativo";
             StatusDetail = systemId is null
                 ? $"Microfone: {SelectedInput.Name}. Cada barramento possui saída e controles independentes."
@@ -268,7 +272,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     private void Stop()
     {
-        _engine.Stop(); MonitorLevel = TransmissionLevel = 0;
+        _engine.Stop(); MonitorLevel = TransmissionLevel = InputLevel = 0;
         Status = "Motor parado";
         StatusDetail = "Nenhum áudio está sendo capturado ou roteado.";
         ToastMessage = "Motor de áudio parado.";
@@ -277,7 +281,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     private void HandleFault(string message)
     {
-        _engine.Stop(); MonitorLevel = TransmissionLevel = 0;
+        _engine.Stop(); MonitorLevel = TransmissionLevel = InputLevel = 0;
         Status = "Áudio interrompido"; StatusDetail = message;
         ToastMessage = $"Alerta de áudio: {message}";
         UpdateCommands();

@@ -39,6 +39,10 @@ public sealed class MicrophoneAudioEngine : IDisposable
     private float _systemGain = 1f;
 
     public event EventHandler<BusLevelEventArgs>? BusLevelChanged;
+
+    /// <summary>Pico do sinal de entrada (microfone, já com ganho), em 0..1 — usado no VU do canal.</summary>
+    public event EventHandler<float>? InputLevelChanged;
+
     public event EventHandler<string>? Faulted;
     public bool IsRunning { get; private set; }
     public float InputGainDb { get => _inputGainDb; set => _inputGainDb = Math.Clamp(value, -36f, 12f); }
@@ -238,6 +242,7 @@ public sealed class MicrophoneAudioEngine : IDisposable
                 var byteCount = read * 4;
                 Buffer.BlockCopy(floats, 0, bytes, 0, byteCount);
                 var peak = AudioBuffer.MeasurePeak(bytes, byteCount, SampleFormat.IeeeFloat32);
+                InputLevelChanged?.Invoke(this, peak);
                 Enqueue(monitor, bytes, byteCount, peak);
                 Enqueue(transmission, bytes, byteCount, peak);
             }

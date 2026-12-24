@@ -31,6 +31,8 @@ public partial class MainWindow : Window
             var hwnd = new WindowInteropHelper(this).Handle;
             _hotkeys = new HotkeyManager(hwnd);
             _viewModel.AttachHotkeys(_hotkeys);
+            // Aplicado aqui (antes do primeiro paint): DWM ignora a troca de cor da caption depois.
+            ApplyTitleBarTheme();
         };
     }
 
@@ -46,7 +48,12 @@ public partial class MainWindow : Window
         var dark = ThemeService.IsLight ? 0 : 1;
         if (DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkMode, ref dark, sizeof(int)) != 0)
             DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkModeBefore20H1, ref dark, sizeof(int));
+        // SWP_NOSIZE|NOMOVE|NOZORDER|NOACTIVATE|FRAMECHANGED: obriga o DWM a repintar a caption.
+        SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, 0x0037);
     }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
 
     private async Task StartEyeAnimationAsync()
     {

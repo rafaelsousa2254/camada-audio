@@ -33,6 +33,14 @@ public partial class BusMasterCard : UserControl
             new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
     public static readonly DependencyProperty DevicesEnabledProperty =
         DependencyProperty.Register(nameof(DevicesEnabled), typeof(bool), typeof(BusMasterCard), new PropertyMetadata(true));
+    public static readonly DependencyProperty MutedProperty =
+        DependencyProperty.Register(nameof(Muted), typeof(bool), typeof(BusMasterCard),
+            new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+    public static readonly DependencyProperty RoutedProperty =
+        DependencyProperty.Register(nameof(Routed), typeof(bool), typeof(BusMasterCard),
+            new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+    public static readonly DependencyProperty RouteEnabledProperty =
+        DependencyProperty.Register(nameof(RouteEnabled), typeof(bool), typeof(BusMasterCard), new PropertyMetadata(true));
 
     public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
     public string Subtitle { get => (string)GetValue(SubtitleProperty); set => SetValue(SubtitleProperty, value); }
@@ -46,6 +54,9 @@ public partial class BusMasterCard : UserControl
     public IEnumerable Outputs { get => (IEnumerable)GetValue(OutputsProperty); set => SetValue(OutputsProperty, value); }
     public object? SelectedOutput { get => GetValue(SelectedOutputProperty); set => SetValue(SelectedOutputProperty, value); }
     public bool DevicesEnabled { get => (bool)GetValue(DevicesEnabledProperty); set => SetValue(DevicesEnabledProperty, value); }
+    public bool Muted { get => (bool)GetValue(MutedProperty); set => SetValue(MutedProperty, value); }
+    public bool Routed { get => (bool)GetValue(RoutedProperty); set => SetValue(RoutedProperty, value); }
+    public bool RouteEnabled { get => (bool)GetValue(RouteEnabledProperty); set => SetValue(RouteEnabledProperty, value); }
 
     public BusMasterCard() => InitializeComponent();
 }
