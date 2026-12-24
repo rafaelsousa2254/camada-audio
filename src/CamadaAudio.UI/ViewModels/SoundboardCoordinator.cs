@@ -62,6 +62,9 @@ public sealed class SoundboardCoordinator : IDisposable
             var outputs = new Dictionary<AudioBusId, string>();
             if (!string.IsNullOrWhiteSpace(_vm.MonitorOutputId)) outputs[AudioBusId.A1] = _vm.MonitorOutputId!;
             if (!string.IsNullOrWhiteSpace(_vm.TransmissionOutputId)) outputs[AudioBusId.B1] = _vm.TransmissionOutputId!;
+            if (_vm.SelectedA2Output is not null) outputs[AudioBusId.A2] = _vm.SelectedA2Output.Id;
+            if (_vm.SelectedA3Output is not null) outputs[AudioBusId.A3] = _vm.SelectedA3Output.Id;
+            if (_vm.SelectedB2Output is not null) outputs[AudioBusId.B2] = _vm.SelectedB2Output.Id;
             Playback.Play(item.Entry, outputs);
             item.NotifyPlaying();
         }

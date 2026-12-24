@@ -115,13 +115,17 @@
                                     <TextBlock Text="{Binding Volume, StringFormat={}{0:P0}}" Foreground="{DynamicResource YellowBrush}"
                                                FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Width="40"/>
                                 </StackPanel>
-                                <CheckBox Grid.Row="1" Grid.Column="2" Content="Roteado Monitor" Margin="12,14,0,0"
-                                          IsChecked="{Binding RouteMonitor}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
-                                <CheckBox Grid.Row="1" Grid.Column="3" Content="Roteado Transmissão" Margin="12,14,0,0"
-                                          IsChecked="{Binding RouteTransmission}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
-                                <CheckBox Grid.Row="1" Grid.Column="4" Content="Loop" Margin="12,14,0,0"
-                                          IsChecked="{Binding Loop}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Row="1" Grid.Column="5" Margin="12,14,0,0" VerticalAlignment="Center">
+                                 <CheckBox Grid.Row="1" Grid.Column="2" Content="A1 (Monitor)" Margin="12,14,0,0"
+                                           IsChecked="{Binding RouteMonitor}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                                 <StackPanel Grid.Row="1" Grid.Column="3" Orientation="Horizontal" Margin="12,14,0,0" VerticalAlignment="Center">
+                                     <CheckBox Content="A2" IsChecked="{Binding RouteA2}" Foreground="{DynamicResource TextBrush}" Margin="0,0,8,0"/>
+                                     <CheckBox Content="A3" IsChecked="{Binding RouteA3}" Foreground="{DynamicResource TextBrush}" Margin="0,0,8,0"/>
+                                     <CheckBox Content="B1 (Transm.)" IsChecked="{Binding RouteTransmission}" Foreground="{DynamicResource TextBrush}" Margin="0,0,8,0"/>
+                                     <CheckBox Content="B2" IsChecked="{Binding RouteB2}" Foreground="{DynamicResource TextBrush}"/>
+                                 </StackPanel>
+                                 <CheckBox Grid.Row="1" Grid.Column="4" Content="Loop" Margin="12,14,0,0"
+                                           IsChecked="{Binding Loop}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                                 <TextBlock Grid.Row="1" Grid.Column="5" Margin="12,14,0,0" VerticalAlignment="Center">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Text" Value=""/>

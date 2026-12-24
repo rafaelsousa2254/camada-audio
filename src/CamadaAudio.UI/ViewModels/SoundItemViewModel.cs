@@ -62,6 +62,9 @@ public sealed class SoundItemViewModel : INotifyPropertyChanged, IDisposable
     }
     public bool RouteMonitor { get => Entry.RouteMonitor; set { Entry.RouteMonitor = value; SaveAndStop(); OnChanged(); } }
     public bool RouteTransmission { get => Entry.RouteTransmission; set { Entry.RouteTransmission = value; SaveAndStop(); OnChanged(); } }
+    public bool RouteA2 { get => Entry.RouteA2; set { Entry.RouteA2 = value; SaveAndStop(); OnChanged(); } }
+    public bool RouteA3 { get => Entry.RouteA3; set { Entry.RouteA3 = value; SaveAndStop(); OnChanged(); } }
+    public bool RouteB2 { get => Entry.RouteB2; set { Entry.RouteB2 = value; SaveAndStop(); OnChanged(); } }
     public bool Loop
     {
         get => Entry.Loop;
