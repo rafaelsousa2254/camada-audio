@@ -1,9 +1,10 @@
 <UserControl x:Class="CamadaAudio.UI.Views.BusMasterCard"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             VerticalAlignment="Top">
     <Border Background="{Binding PanelBackground, RelativeSource={RelativeSource AncestorType=UserControl}}"
             BorderBrush="{Binding PanelBorder, RelativeSource={RelativeSource AncestorType=UserControl}}"
-            BorderThickness="1" CornerRadius="10" Padding="15">
+            BorderThickness="1" CornerRadius="10" Padding="15" VerticalAlignment="Top">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
