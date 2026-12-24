@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/CamadaAudio.Core/CamadaAudio.Core.csproj" />
+    <Project Path="src/CamadaAudio.AudioEngine/CamadaAudio.AudioEngine.csproj" />
     <Project Path="src/CamadaAudio.UI/CamadaAudio.UI.csproj" />
   </Folder>
   <Folder Name="/tests/">

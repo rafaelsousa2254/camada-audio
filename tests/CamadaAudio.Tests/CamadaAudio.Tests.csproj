@@ -17,5 +17,6 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <ProjectReference Include="..\..\src\CamadaAudio.Core\CamadaAudio.Core.csproj" />
+    <ProjectReference Include="..\..\src\CamadaAudio.AudioEngine\CamadaAudio.AudioEngine.csproj" />
   </ItemGroup>
 </Project>

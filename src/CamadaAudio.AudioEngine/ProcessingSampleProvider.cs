@@ -1,7 +1,7 @@
 using CamadaAudio.Core;
 using NAudio.Wave;
 
-namespace CamadaAudio.UI.Audio;
+namespace CamadaAudio.AudioEngine;
 
 /// <summary>Applies the voice pipeline to a sample stream as it is pulled by the mixer.</summary>
 public sealed class ProcessingSampleProvider(ISampleProvider source, VoicePipeline pipeline) : ISampleProvider

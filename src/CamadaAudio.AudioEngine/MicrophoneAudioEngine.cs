@@ -4,7 +4,7 @@ using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using CamadaAudio.Core;
 
-namespace CamadaAudio.UI.Audio;
+namespace CamadaAudio.AudioEngine;
 
 public sealed record BusLevelEventArgs(AudioBusId Bus, float Level);
 
@@ -54,11 +54,12 @@ public sealed class MicrophoneAudioEngine : IDisposable
         mixer.Transmission.Changed += OnMixChanged;
     }
 
-    public static IReadOnlyList<Models.AudioDevice> Enumerate(DataFlow flow)
+    public static IReadOnlyList<AudioDevice> Enumerate(DeviceFlow flow)
     {
+        var naudioFlow = flow == DeviceFlow.Capture ? DataFlow.Capture : DataFlow.Render;
         using var enumerator = new MMDeviceEnumerator();
-        return enumerator.EnumerateAudioEndPoints(flow, DeviceState.Active)
-            .Select(device => new Models.AudioDevice(device.ID, device.FriendlyName)).ToArray();
+        return enumerator.EnumerateAudioEndPoints(naudioFlow, DeviceState.Active)
+            .Select(device => new AudioDevice(device.ID, device.FriendlyName)).ToArray();
     }
 
     public void Start(string captureId, string? monitorOutputId, string? transmissionOutputId, string? systemCaptureId = null)

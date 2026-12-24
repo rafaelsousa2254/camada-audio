@@ -5,7 +5,7 @@ using NAudio.Vorbis;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 
-namespace CamadaAudio.UI.Audio;
+namespace CamadaAudio.AudioEngine;
 
 public sealed class SoundPlaybackChannel : IDisposable
 {

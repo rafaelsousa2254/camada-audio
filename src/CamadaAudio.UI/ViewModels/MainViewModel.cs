@@ -1,15 +1,12 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
-using CamadaAudio.UI.Audio;
+using CamadaAudio.AudioEngine;
 using CamadaAudio.UI.Hotkeys;
-using CamadaAudio.UI.Models;
 using CamadaAudio.Core;
-using NAudio.CoreAudioApi;
 
 namespace CamadaAudio.UI.ViewModels;
 
@@ -17,6 +14,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 {
     private readonly BusMixer _mixer;
     private readonly MicrophoneAudioEngine _engine;
+    private readonly SoundboardCoordinator _soundboard;
+    private readonly ProfilesCoordinator _profiles;
     private AudioDevice? _selectedInput;
     private AudioDevice? _selectedMonitorOutput;
     private AudioDevice? _selectedTransmissionOutput;
@@ -33,7 +32,6 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private string _importCategory = "Geral";
     private string? _profileNameInput;
     private string? _selectedProfile;
-    private readonly ProfileStore? _profiles;
     private HotkeyManager? _hotkeys;
     private readonly DispatcherTimer _playbackTimer;
     private readonly DispatcherTimer _toastTimer = new() { Interval = TimeSpan.FromMilliseconds(ToastLifetimeMs) };
@@ -41,39 +39,33 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     public MainViewModel()
     {
-        var libraryRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CamadaAudio", "Biblioteca");
-        Library = new SoundLibraryService(libraryRoot);
         _mixer = new BusMixer();
         _mixer.Monitor.Volume = 0.8f;
         _mixer.Monitor.Routed = true;
         _engine = new MicrophoneAudioEngine(_mixer);
-        Playback = new SoundPlaybackService(_mixer);
+        _soundboard = new SoundboardCoordinator(this, _mixer);
+        _profiles = new ProfilesCoordinator(this);
         RefreshCommand = new RelayCommand(async _ => await RefreshAsync(), _ => !Busy && !IsRunning);
         StartCommand = new RelayCommand(_ => Start(), CanStart);
         StopCommand = new RelayCommand(_ => Stop(), _ => IsRunning);
         DismissToastCommand = new RelayCommand(_ => ToastMessage = null);
         NavigateCommand = new RelayCommand(p => CurrentView = p as string ?? "Mesa");
         ImportSoundsCommand = new RelayCommand(_ => ImportSounds());
-        PlaySoundCommand = new RelayCommand(p => PlaySound(p as SoundItemViewModel));
-        StopSoundCommand = new RelayCommand(p => StopSound(p as SoundItemViewModel));
-        StopAllCommand = new RelayCommand(_ => StopAllSounds());
-        RemoveSoundCommand = new RelayCommand(async p => await RemoveSoundAsync(p as SoundItemViewModel));
-        SaveProfileCommand = new RelayCommand(_ => SaveProfile(), _ => _profiles is not null && !string.IsNullOrWhiteSpace(ProfileNameInput));
-        LoadProfileCommand = new RelayCommand(_ => LoadProfile(), _ => _profiles is not null && !Busy && !IsRunning && SelectedProfile is not null);
-        DeleteProfileCommand = new RelayCommand(_ => DeleteProfile(), _ => _profiles is not null && !Busy && !IsRunning && SelectedProfile is not null);
-        try
+        PlaySoundCommand = new RelayCommand(p => _soundboard.Play(p as SoundItemViewModel));
+        StopSoundCommand = new RelayCommand(p => _soundboard.Stop(p as SoundItemViewModel));
+        StopAllCommand = new RelayCommand(_ => _soundboard.StopAll());
+        RemoveSoundCommand = new RelayCommand(async p => await _soundboard.RemoveAsync(p as SoundItemViewModel));
+        SaveProfileCommand = new RelayCommand(_ => _profiles.Save(ProfileNameInput), _ => _profiles.Available && !string.IsNullOrWhiteSpace(ProfileNameInput));
+        LoadProfileCommand = new RelayCommand(_ => _profiles.Load(), _ => _profiles.Available && !Busy && !IsRunning && SelectedProfile is not null);
+        DeleteProfileCommand = new RelayCommand(_ => _profiles.Delete(), _ => _profiles.Available && !Busy && !IsRunning && SelectedProfile is not null);
+        if (!_profiles.Available)
         {
-            var profilePath = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "CamadaAudio", "perfil.db");
-            _profiles = new ProfileStore(profilePath);
-            RefreshProfiles();
-        }
-        catch (Exception ex)
-        {
-            _profiles = null;
             Status = "Perfis indisponíveis";
-            StatusDetail = $"Banco de perfis não pôde ser aberto: {ex.Message}";
+            StatusDetail = $"Banco de perfis não pôde ser aberto: {_profiles.OpenError}";
+        }
+        else
+        {
+            _profiles.Refresh(Profiles);
         }
         _playbackTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
         _playbackTimer.Tick += (_, _) =>
@@ -85,7 +77,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         };
         _playbackTimer.Start();
         _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); ToastMessage = null; };
-        ReloadSounds();
+        _soundboard.Reload();
         _engine.BusLevelChanged += (_, args) => Application.Current?.Dispatcher.BeginInvoke(() =>
         {
             if (args.Bus == AudioBusId.Monitor) MonitorLevel = args.Level * 100;
@@ -96,8 +88,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
-    public SoundLibraryService Library { get; }
-    public SoundPlaybackService Playback { get; }
+    public SoundLibraryService Library => _soundboard.Library;
+    public SoundPlaybackService Playback => _soundboard.Playback;
     public ObservableCollection<SoundItemViewModel> Sounds { get; } = [];
     public ObservableCollection<string> Categories { get; } = [];
     public string CurrentView
@@ -195,7 +187,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public bool TransmissionRouted { get => _mixer.Transmission.Routed; set { _mixer.Transmission.Routed = value; OnChanged(); UpdateCommands(); } }
     public bool MonitorMuted { get => _mixer.Monitor.Muted; set { _mixer.Monitor.Muted = value; OnChanged(); } }
     public bool TransmissionMuted { get => _mixer.Transmission.Muted; set { _mixer.Transmission.Muted = value; OnChanged(); } }
-    public bool Busy { get => _busy; private set { _busy = value; OnChanged(); UpdateCommands(); } }
+    public bool Busy { get => _busy; internal set { _busy = value; OnChanged(); UpdateCommands(); } }
     public bool IsRunning => _engine.IsRunning;
     public bool DeviceSelectionEnabled => !IsRunning;
     public bool MonitorRouteEnabled => !IsRunning || SelectedMonitorOutput is not null;
@@ -231,7 +223,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         Busy = true;
         try
         {
-            var devices = await Task.Run(() => (MicrophoneAudioEngine.Enumerate(DataFlow.Capture), MicrophoneAudioEngine.Enumerate(DataFlow.Render)));
+            var devices = await Task.Run(() => (MicrophoneAudioEngine.Enumerate(DeviceFlow.Capture), MicrophoneAudioEngine.Enumerate(DeviceFlow.Render)));
             Inputs = devices.Item1; Outputs = devices.Item2;
             OnChanged(nameof(Inputs)); OnChanged(nameof(Outputs));
             SelectedInput = Inputs.FirstOrDefault(x => x.Id == SelectedInput?.Id) ?? Inputs.FirstOrDefault();
@@ -291,96 +283,15 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         UpdateCommands();
     }
 
-    private void ReloadSounds()
+    private void ImportSounds()
     {
-        foreach (var item in Sounds) item.Dispose();
-        Sounds.Clear();
-        foreach (var entry in Library.Snapshot()) Sounds.Add(new SoundItemViewModel(this, entry));
-        Categories.Clear();
-        foreach (var category in Library.CategorySnapshot()) Categories.Add(category);
-        RefreshHotkeys();
-    }
-
-    private async void ImportSounds()
-    {
-        try
+        var dialog = new Microsoft.Win32.OpenFileDialog
         {
-            var dialog = new Microsoft.Win32.OpenFileDialog
-            {
-                Multiselect = true,
-                Filter = "Arquivos de áudio|*.wav;*.mp3;*.ogg;*.flac|WAV (*.wav)|*.wav|MP3 (*.mp3)|*.mp3|OGG (*.ogg)|*.ogg|FLAC (*.flac)|*.flac"
-            };
-            if (dialog.ShowDialog() != true || Busy) return;
-            var files = dialog.FileNames;
-            var category = SoundLibraryService.SanitizeCategory(string.IsNullOrWhiteSpace(ImportCategory) ? "Geral" : ImportCategory);
-            if (category.Length == 0) category = "Geral";
-            Busy = true;
-            try
-            {
-                var count = await Task.Run(() => Library.Import(files, category).Count);
-                Application.Current?.Dispatcher.Invoke(ReloadSounds);
-                SetNotice(count == 1 ? "1 áudio importado na biblioteca." : $"{count} áudios importados na biblioteca.");
-            }
-            finally { Busy = false; }
-        }
-        catch (Exception ex) { SetNotice($"Falha ao importar: {ex.Message}"); }
-    }
-
-    private void PlaySound(SoundItemViewModel? item)
-    {
-        if (item is null) return;
-        try
-        {
-            Playback.PruneFinished();
-            Playback.Play(item.Entry, MonitorOutputId, TransmissionOutputId);
-            item.NotifyPlaying();
-        }
-        catch (Exception ex) { SetNotice(ex.Message); }
-    }
-
-    private void StopSound(SoundItemViewModel? item)
-    {
-        if (item is null) return;
-        try
-        {
-            Playback.StopSound(item.Id);
-            item.NotifyPlaying();
-        }
-        catch (Exception ex) { SetNotice($"Não foi possível parar: {ex.Message}"); }
-    }
-
-    private void StopAllSounds()
-    {
-        try
-        {
-            Playback.StopAll();
-            foreach (var item in Sounds) item.NotifyPlaying();
-            SetNotice("Todos os áudios foram parados.");
-        }
-        catch (Exception ex) { SetNotice($"Não foi possível parar os áudios: {ex.Message}"); }
-    }
-
-    private async Task RemoveSoundAsync(SoundItemViewModel? item)
-    {
-        if (item is null) return;
-        var name = item.Name;
-        var confirm = MessageBox.Show($"Remover \"{name}\" da biblioteca? O arquivo de áudio será excluído.",
-            "Remover áudio", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-        if (confirm != MessageBoxResult.Yes) return;
-        Busy = true;
-        try
-        {
-            Playback.StopSound(item.Id);
-            await Task.Run(() =>
-            {
-                Library.Remove(item.Id);
-                item.Dispose();
-            });
-            Application.Current?.Dispatcher.Invoke(() => Sounds.Remove(item));
-            SetNotice($"\"{name}\" removido da biblioteca.");
-        }
-        catch (Exception ex) { SetNotice($"Não foi possível remover: {ex.Message}"); }
-        finally { Busy = false; }
+            Multiselect = true,
+            Filter = "Arquivos de áudio|*.wav;*.mp3;*.ogg;*.flac|WAV (*.wav)|*.wav|MP3 (*.mp3)|*.mp3|OGG (*.ogg)|*.ogg|FLAC (*.flac)|*.flac"
+        };
+        if (dialog.ShowDialog() != true || Busy) return;
+        _soundboard.Import(dialog.FileNames, ImportCategory);
     }
 
     private void UpdateCommands()
@@ -395,115 +306,6 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         OnChanged(nameof(MonitorRouteEnabled)); OnChanged(nameof(TransmissionRouteEnabled)); OnChanged(nameof(RunLabel));
     }
     public void SetNotice(string message) { Status = "Aviso"; StatusDetail = message; ToastMessage = message; }
-
-    private void RefreshProfiles()
-    {
-        if (_profiles is null) return;
-        Profiles.Clear();
-        foreach (var name in _profiles.List()) Profiles.Add(name);
-    }
-
-    private void SaveProfile()
-    {
-        if (_profiles is null) { SetNotice("Banco de perfis indisponível."); return; }
-        var name = ProfileStore.NormalizeName(ProfileNameInput);
-        if (name is null) { SetNotice("Digite um nome para o perfil."); return; }
-        try
-        {
-            _profiles.Save(name, CaptureSettings());
-            RefreshProfiles();
-            SelectedProfile = name;
-            SetNotice($"Perfil \"{name}\" salvo.");
-        }
-        catch (Exception ex) { SetNotice($"Não foi possível salvar o perfil: {ex.Message}"); }
-    }
-
-    private void LoadProfile()
-    {
-        if (_profiles is null || SelectedProfile is null) return;
-        if (IsRunning) { SetNotice("Pare o motor antes de trocar de perfil."); return; }
-        try
-        {
-            var settings = _profiles.Load(SelectedProfile);
-            if (settings is null) { SetNotice("Perfil não encontrado."); return; }
-            ApplySettings(settings);
-            SetNotice($"Perfil \"{SelectedProfile}\" carregado.");
-        }
-        catch (Exception ex) { SetNotice($"Não foi possível carregar o perfil: {ex.Message}"); }
-    }
-
-    private void DeleteProfile()
-    {
-        if (_profiles is null || SelectedProfile is null) return;
-        var name = SelectedProfile;
-        var confirm = MessageBox.Show($"Excluir o perfil \"{name}\"?", "Excluir perfil",
-            MessageBoxButton.YesNo, MessageBoxImage.Warning);
-        if (confirm != MessageBoxResult.Yes) return;
-        try
-        {
-            _profiles.Delete(name);
-            RefreshProfiles();
-            SelectedProfile = null;
-            SetNotice($"Perfil \"{name}\" excluído.");
-        }
-        catch (Exception ex) { SetNotice($"Não foi possível excluir o perfil: {ex.Message}"); }
-    }
-
-    private ProfileSettings CaptureSettings() => new()
-    {
-        InputDeviceId = SelectedInput?.Id,
-        MonitorOutputId = SelectedMonitorOutput?.Id,
-        TransmissionOutputId = SelectedTransmissionOutput?.Id,
-        SystemOutputId = SelectedSystemOutput?.Id,
-        SystemCaptureEnabled = SystemCaptureEnabled,
-        SystemVolume = (float)SystemVolume,
-        InputGainDb = (float)InputGain,
-        MonitorVolume = (float)MonitorVolume,
-        TransmissionVolume = (float)TransmissionVolume,
-        MonitorRouted = MonitorRouted,
-        TransmissionRouted = TransmissionRouted,
-        MonitorMuted = MonitorMuted,
-        TransmissionMuted = TransmissionMuted,
-        GateEnabled = GateEnabled,
-        GateThresholdDb = (float)GateThresholdDb,
-        CompressorEnabled = CompressorEnabled,
-        CompressorThresholdDb = (float)CompressorThresholdDb,
-        CompressorRatio = (float)CompressorRatio,
-        EqEnabled = EqEnabled,
-        EqLowGainDb = (float)EqLowGainDb,
-        EqMidGainDb = (float)EqMidGainDb,
-        EqHighGainDb = (float)EqHighGainDb,
-        PanEnabled = PanEnabled,
-        Pan = (float)Pan,
-    };
-
-    private void ApplySettings(ProfileSettings settings)
-    {
-        SelectedInput = Inputs.FirstOrDefault(x => x.Id == settings.InputDeviceId) ?? SelectedInput;
-        SelectedMonitorOutput = Outputs.FirstOrDefault(x => x.Id == settings.MonitorOutputId) ?? SelectedMonitorOutput;
-        SelectedTransmissionOutput = Outputs.FirstOrDefault(x => x.Id == settings.TransmissionOutputId) ?? SelectedTransmissionOutput;
-        SelectedSystemOutput = Outputs.FirstOrDefault(x => x.Id == settings.SystemOutputId) ?? SelectedSystemOutput;
-        SystemCaptureEnabled = settings.SystemCaptureEnabled;
-        InputGain = settings.InputGainDb;
-        MonitorVolume = settings.MonitorVolume;
-        TransmissionVolume = settings.TransmissionVolume;
-        SystemVolume = settings.SystemVolume;
-        MonitorRouted = settings.MonitorRouted;
-        TransmissionRouted = settings.TransmissionRouted;
-        MonitorMuted = settings.MonitorMuted;
-        TransmissionMuted = settings.TransmissionMuted;
-        GateEnabled = settings.GateEnabled;
-        GateThresholdDb = settings.GateThresholdDb;
-        CompressorEnabled = settings.CompressorEnabled;
-        CompressorThresholdDb = settings.CompressorThresholdDb;
-        CompressorRatio = settings.CompressorRatio;
-        EqEnabled = settings.EqEnabled;
-        EqLowGainDb = settings.EqLowGainDb;
-        EqMidGainDb = settings.EqMidGainDb;
-        EqHighGainDb = settings.EqHighGainDb;
-        PanEnabled = settings.PanEnabled;
-        Pan = settings.Pan;
-    }
 
     public void AttachHotkeys(HotkeyManager manager)
     {
@@ -521,7 +323,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             if (!HotkeyParser.TryParse(item.Hotkey, out var key)) continue;
             var captured = item;
             if (!_hotkeys.TryRegister(key, () =>
-                    Application.Current?.Dispatcher.BeginInvoke(() => PlaySound(captured))))
+                    Application.Current?.Dispatcher.BeginInvoke(() => _soundboard.Play(captured))))
                 failed++;
         }
         if (failed > 0) SetNotice($"{failed} atalho(s) não puderam ser registrados (em uso por outro aplicativo).");
@@ -532,17 +334,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         _playbackTimer.Stop();
         foreach (var item in Sounds) item.Dispose();
-        Playback.Dispose();
+        _soundboard.Dispose();
         _engine.Dispose();
-        _profiles?.Dispose();
+        _profiles.Dispose();
     }
-}
-
-public sealed class RelayCommand(Action<object?> execute, Predicate<object?>? canExecute = null) : ICommand
-{
-    public event EventHandler? CanExecuteChanged;
-    public bool CanExecute(object? parameter) => canExecute?.Invoke(parameter) ?? true;
-    public void Execute(object? parameter) => execute(parameter);
-    public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 }
 
