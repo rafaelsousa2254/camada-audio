@@ -4,14 +4,14 @@
              xmlns:views="clr-namespace:CamadaAudio.UI.Views">
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="*" MinHeight="330"/>
+            <RowDefinition Height="Auto" MinHeight="650"/>
             <RowDefinition Height="12"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="150"/>
             <ColumnDefinition Width="12"/>
-            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="12"/>
             <ColumnDefinition Width="310"/>
         </Grid.ColumnDefinitions>
