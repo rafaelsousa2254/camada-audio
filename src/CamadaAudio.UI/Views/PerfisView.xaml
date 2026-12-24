@@ -2,7 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto" Background="Transparent">
-        <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
+        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}"
                 BorderThickness="1" CornerRadius="10" Padding="20" MaxWidth="760"
                 HorizontalAlignment="Left" VerticalAlignment="Top">
             <Grid>
@@ -15,20 +15,20 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel Orientation="Horizontal">
-                    <Border Width="36" Height="36" CornerRadius="10" Background="#211A3A">
-                        <TextBlock Text="▤" FontSize="18" Foreground="{StaticResource AccentBrush}"
+                    <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource AccentDimBrush}">
+                        <TextBlock Text="▤" FontSize="18" Foreground="{DynamicResource AccentBrush}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="Perfis de configuração" FontSize="15" FontWeight="SemiBold"/>
                         <TextBlock Text="Dispositivos, volumes, roteamento e efeitos em um clique"
-                                   FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                                   FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
                     </StackPanel>
                 </StackPanel>
 
                 <ListBox Grid.Row="1" ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}"
-                         Margin="0,16,0,0" Height="180" Background="#120D24"
-                         BorderBrush="{StaticResource LineBrush}" BorderThickness="1"/>
+                         Margin="0,16,0,0" Height="180" Background="{DynamicResource AccentDimBrush}"
+                         BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"/>
 
                 <Grid Grid.Row="2" Margin="0,12,0,0">
                     <Grid.ColumnDefinitions>
@@ -38,8 +38,8 @@
                     </Grid.ColumnDefinitions>
                     <TextBox Grid.Column="0" Text="{Binding ProfileNameInput, UpdateSourceTrigger=PropertyChanged}"
                              Height="30" VerticalContentAlignment="Center" Padding="8,0"
-                             Background="#120D24" BorderBrush="{StaticResource LineBrush}"
-                             Foreground="{StaticResource TextBrush}" CaretBrush="{StaticResource AccentBrush}"
+                             Background="{DynamicResource AccentDimBrush}" BorderBrush="{DynamicResource LineBrush}"
+                             Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource AccentBrush}"
                              ToolTip="Nome do perfil a salvar"/>
                     <Button Grid.Column="2" Content="Salvar" Command="{Binding SaveProfileCommand}"
                             Style="{StaticResource PrimaryButton}" Padding="18,0" Height="30"/>
@@ -52,7 +52,7 @@
                             Style="{StaticResource GhostButton}" Padding="18,0" Height="30" Margin="10,0,0,0"/>
                 </StackPanel>
 
-                <TextBlock Grid.Row="4" Margin="0,16,0,0" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                <TextBlock Grid.Row="4" Margin="0,16,0,0" FontSize="11" Foreground="{DynamicResource MutedBrush}"
                            TextWrapping="Wrap"
                            Text="O perfil salvo guarda a seleção de entrada/saídas, volumes, mute, roteamento e todos os efeitos de voz. Carregar exige o motor parado; salvar pode ser feito com o motor ligado (pega os valores ao vivo)."/>
             </Grid>

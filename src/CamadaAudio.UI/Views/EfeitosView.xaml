@@ -10,7 +10,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- GATE -->
-            <Border Grid.Column="0" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
+            <Border Grid.Column="0" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}"
                     BorderThickness="1" CornerRadius="10" Padding="16" VerticalAlignment="Top">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -19,31 +19,31 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="36" Height="36" CornerRadius="10" Background="#211A3A">
-                            <TextBlock Text="⊔" FontSize="18" Foreground="{StaticResource AccentBrush}"
+                        <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource AccentDimBrush}">
+                            <TextBlock Text="⊔" FontSize="18" Foreground="{DynamicResource AccentBrush}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="Noise Gate" FontSize="15" FontWeight="SemiBold"/>
-                            <TextBlock Text="Corta o ruído quando você não fala" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                            <TextBlock Text="Corta o ruído quando você não fala" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
                         </StackPanel>
                     </StackPanel>
                     <CheckBox Grid.Row="1" Content="Ativar gate" Margin="0,16,0,0"
                               IsChecked="{Binding GateEnabled}"/>
                     <Grid Grid.Row="2" Margin="0,16,0,0">
-                        <TextBlock Text="Limiar" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+                        <TextBlock Text="Limiar" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
                         <TextBlock Text="{Binding GateThresholdDb, StringFormat={}{0:0} dB}" HorizontalAlignment="Right"
-                                   FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
+                                   FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
                     </Grid>
                     <Slider Grid.Row="3" Minimum="-80" Maximum="0"
                             Value="{Binding GateThresholdDb, UpdateSourceTrigger=PropertyChanged}" Margin="0,8,0,0"/>
                     <TextBlock Grid.Row="4" Text="-80 dB (aberto)                          0 dB (fecha cedo)"
-                               FontSize="9" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+                               FontSize="9" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,0"/>
                 </Grid>
             </Border>
 
             <!-- COMPRESSOR -->
-            <Border Grid.Column="2" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
+            <Border Grid.Column="2" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}"
                     BorderThickness="1" CornerRadius="10" Padding="16" VerticalAlignment="Top">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -53,38 +53,38 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="36" Height="36" CornerRadius="10" Background="#172B3B">
-                            <TextBlock Text="≣" FontSize="18" Foreground="{StaticResource CyanBrush}"
+                        <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource CyanDimBrush}">
+                            <TextBlock Text="≣" FontSize="18" Foreground="{DynamicResource CyanBrush}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="Compressor" FontSize="15" FontWeight="SemiBold"/>
-                            <TextBlock Text="Controla picos da voz" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                            <TextBlock Text="Controla picos da voz" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
                         </StackPanel>
                     </StackPanel>
                     <CheckBox Grid.Row="1" Content="Ativar compressor" Margin="0,16,0,0"
                               IsChecked="{Binding CompressorEnabled}"/>
                     <Grid Grid.Row="2" Margin="0,16,0,0">
-                        <TextBlock Text="Limiar" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+                        <TextBlock Text="Limiar" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
                         <TextBlock Text="{Binding CompressorThresholdDb, StringFormat={}{0:0} dB}" HorizontalAlignment="Right"
-                                   FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource CyanBrush}"/>
+                                   FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource CyanBrush}"/>
                     </Grid>
                     <Slider Grid.Row="3" Minimum="-60" Maximum="0"
                             Value="{Binding CompressorThresholdDb, UpdateSourceTrigger=PropertyChanged}" Margin="0,8,0,0"/>
                     <Grid Grid.Row="4" Margin="0,14,0,0">
-                        <TextBlock Text="Taxa" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+                        <TextBlock Text="Taxa" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
                         <TextBlock Text="{Binding CompressorRatio, StringFormat={}{0:0.#}:1}" HorizontalAlignment="Right"
-                                   FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource CyanBrush}"/>
+                                   FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource CyanBrush}"/>
                     </Grid>
                     <Slider Grid.Row="5" Minimum="1" Maximum="12"
                             Value="{Binding CompressorRatio, UpdateSourceTrigger=PropertyChanged}" Margin="0,8,0,0"/>
                     <TextBlock Grid.Row="6" Text="1:1 (desligado)                         12:1 (forte)" FontSize="9"
-                               Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+                               Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,0"/>
                 </Grid>
             </Border>
 
             <!-- EQ + PAN -->
-            <Border Grid.Column="4" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
+            <Border Grid.Column="4" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}"
                     BorderThickness="1" CornerRadius="10" Padding="16" VerticalAlignment="Top">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -96,33 +96,33 @@
                         <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="36" Height="36" CornerRadius="10" Background="#2A1F3D">
+                        <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource AccentDimBrush}">
                             <TextBlock Text="∿" FontSize="19" Foreground="#B28CFF"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="EQ + PAN" FontSize="15" FontWeight="SemiBold"/>
-                            <TextBlock Text="Tom e posição no estéreo" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                            <TextBlock Text="Tom e posição no estéreo" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
                         </StackPanel>
                     </StackPanel>
                     <CheckBox Grid.Row="1" Content="Ativar equalizador" Margin="0,14,0,0"
                               IsChecked="{Binding EqEnabled}"/>
                     <Grid Grid.Row="2" Margin="0,12,0,0">
-                        <TextBlock Text="Graves · 120 Hz" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                        <TextBlock Text="Graves · 120 Hz" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
                         <TextBlock Text="{Binding EqLowGainDb, StringFormat={}{0:+0.0;-0.0;0.0} dB}" HorizontalAlignment="Right"
                                    FontSize="12" FontWeight="SemiBold" Foreground="#B28CFF"/>
                     </Grid>
                     <Slider Grid.Row="3" Minimum="-12" Maximum="12"
                             Value="{Binding EqLowGainDb, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0"/>
                     <Grid Grid.Row="4" Margin="0,10,0,0">
-                        <TextBlock Text="Médios · 1 kHz" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                        <TextBlock Text="Médios · 1 kHz" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
                         <TextBlock Text="{Binding EqMidGainDb, StringFormat={}{0:+0.0;-0.0;0.0} dB}" HorizontalAlignment="Right"
                                    FontSize="12" FontWeight="SemiBold" Foreground="#B28CFF"/>
                     </Grid>
                     <Slider Grid.Row="5" Minimum="-12" Maximum="12"
                             Value="{Binding EqMidGainDb, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0"/>
                     <Grid Grid.Row="6" Margin="0,10,0,0">
-                        <TextBlock Text="Agudos · 8 kHz" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                        <TextBlock Text="Agudos · 8 kHz" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
                         <TextBlock Text="{Binding EqHighGainDb, StringFormat={}{0:+0.0;-0.0;0.0} dB}" HorizontalAlignment="Right"
                                    FontSize="12" FontWeight="SemiBold" Foreground="#B28CFF"/>
                     </Grid>
@@ -131,14 +131,14 @@
                     <CheckBox Grid.Row="8" Content="Ativar PAN" Margin="0,14,0,0"
                               IsChecked="{Binding PanEnabled}"/>
                     <Grid Grid.Row="9" Margin="0,10,0,0">
-                        <TextBlock Text="Posição" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                        <TextBlock Text="Posição" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
                         <TextBlock Text="{Binding Pan, StringFormat={}{0:0.00}}" HorizontalAlignment="Right"
                                    FontSize="12" FontWeight="SemiBold" Foreground="#B28CFF"/>
                     </Grid>
                     <Slider Grid.Row="10" Minimum="-1" Maximum="1"
                             Value="{Binding Pan, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0"/>
                     <TextBlock Grid.Row="11" Text="Esquerda                                      Centro                                     Direita"
-                               FontSize="9" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+                               FontSize="9" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,0"/>
                 </Grid>
             </Border>
         </Grid>

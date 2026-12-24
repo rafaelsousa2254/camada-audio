@@ -3,16 +3,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
         <Style x:Key="DarkTextBox" TargetType="TextBox">
-            <Setter Property="Background" Value="#181818"/>
-            <Setter Property="Foreground" Value="#F0F0F0"/>
-            <Setter Property="BorderBrush" Value="#808080"/>
+            <Setter Property="Background" Value="{DynamicResource PanelAltBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource MutedBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="8,6"/>
             <Setter Property="FontSize" Value="12"/>
-            <Setter Property="CaretBrush" Value="#ffdc00"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource YellowBrush}"/>
         </Style>
         <Style x:Key="MutedLabel" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#808080"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
             <Setter Property="FontSize" Value="11"/>
         </Style>
         <Style x:Key="SoundListItem" TargetType="ListBoxItem">
@@ -112,15 +112,15 @@
                                     <TextBlock Text="VOLUME" Style="{StaticResource MutedLabel}" VerticalAlignment="Center"/>
                                     <Slider Width="180" Minimum="0" Maximum="1" Margin="10,0"
                                             Value="{Binding Volume, UpdateSourceTrigger=PropertyChanged}"/>
-                                    <TextBlock Text="{Binding Volume, StringFormat={}{0:P0}}" Foreground="#ffdc00"
+                                    <TextBlock Text="{Binding Volume, StringFormat={}{0:P0}}" Foreground="{DynamicResource YellowBrush}"
                                                FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Width="40"/>
                                 </StackPanel>
                                 <CheckBox Grid.Row="1" Grid.Column="2" Content="Roteado Monitor" Margin="12,14,0,0"
-                                          IsChecked="{Binding RouteMonitor}" Foreground="#F0F0F0" VerticalAlignment="Center"/>
+                                          IsChecked="{Binding RouteMonitor}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                                 <CheckBox Grid.Row="1" Grid.Column="3" Content="Roteado Transmissão" Margin="12,14,0,0"
-                                          IsChecked="{Binding RouteTransmission}" Foreground="#F0F0F0" VerticalAlignment="Center"/>
+                                          IsChecked="{Binding RouteTransmission}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                                 <CheckBox Grid.Row="1" Grid.Column="4" Content="Loop" Margin="12,14,0,0"
-                                          IsChecked="{Binding Loop}" Foreground="#F0F0F0" VerticalAlignment="Center"/>
+                                          IsChecked="{Binding Loop}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                                 <TextBlock Grid.Row="1" Grid.Column="5" Margin="12,14,0,0" VerticalAlignment="Center">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
@@ -128,7 +128,7 @@
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsPlaying}" Value="True">
                                                     <Setter Property="Text" Value="● tocando"/>
-                                                    <Setter Property="Foreground" Value="#ffdc00"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource YellowBrush}"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -153,11 +153,11 @@
                     </Style>
                 </Border.Style>
                 <StackPanel HorizontalAlignment="Center">
-                    <TextBlock Text="♫" FontSize="34" Foreground="#ffdc00" HorizontalAlignment="Center"/>
-                    <TextBlock Text="Biblioteca vazia" FontSize="18" FontWeight="Bold" Foreground="#F0F0F0"
+                    <TextBlock Text="♫" FontSize="34" Foreground="{DynamicResource YellowBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Biblioteca vazia" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"
                                HorizontalAlignment="Center" Margin="0,10,0,0"/>
                     <TextBlock Text="Importe arquivos WAV, MP3, OGG ou FLAC para começar."
-                               Foreground="#808080" FontSize="12" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                               Foreground="{DynamicResource MutedBrush}" FontSize="12" HorizontalAlignment="Center" Margin="0,6,0,0"/>
                 </StackPanel>
             </Border>
         </Grid>

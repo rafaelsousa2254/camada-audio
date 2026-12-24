@@ -18,9 +18,12 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = _viewModel;
+        ThemeService.Changed += (_, _) => ApplyTitleBarTheme();
         Loaded += async (_, _) =>
         {
-            ApplyDarkTitleBar();
+            ThemeService.Initialize();
+            ThemeToggle.IsChecked = ThemeService.IsLight;
+            ApplyTitleBarTheme();
             await StartEyeAnimationAsync();
         };
         SourceInitialized += (_, _) =>
@@ -31,13 +34,18 @@ public partial class MainWindow : Window
         };
     }
 
-    private void ApplyDarkTitleBar()
+    private void ThemeToggle_Changed(object sender, RoutedEventArgs e)
+    {
+        if (ThemeToggle.IsChecked is { } light) ThemeService.Set(light);
+    }
+
+    private void ApplyTitleBarTheme()
     {
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd == IntPtr.Zero) return;
-        var on = 1;
-        if (DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkMode, ref on, sizeof(int)) != 0)
-            DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkModeBefore20H1, ref on, sizeof(int));
+        var dark = ThemeService.IsLight ? 0 : 1;
+        if (DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkMode, ref dark, sizeof(int)) != 0)
+            DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkModeBefore20H1, ref dark, sizeof(int));
     }
 
     private async Task StartEyeAnimationAsync()

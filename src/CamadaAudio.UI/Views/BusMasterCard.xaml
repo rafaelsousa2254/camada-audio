@@ -19,7 +19,7 @@
                                    FontSize="16" FontWeight="Bold"
                                    Foreground="{Binding Accent, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                         <TextBlock Text="{Binding Subtitle, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                   FontSize="10" Foreground="#A4A9B0"/>
+                                   FontSize="10" Foreground="{DynamicResource MutedBrush}"/>
                     </StackPanel>
                 </StackPanel>
                 <TextBlock Text="{Binding Volume, RelativeSource={RelativeSource AncestorType=UserControl}, StringFormat={}{0:P0}}"
