@@ -90,7 +90,7 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0" VerticalAlignment="Bottom">
-                                <Border Width="12" Height="188" Background="{DynamicResource WellBrush}" CornerRadius="3">
+                                 <Border Width="12" Height="125" Background="{DynamicResource WellBrush}" CornerRadius="3">
                                     <Border VerticalAlignment="Bottom" CornerRadius="3"
                                             Height="{Binding InputLevel, Mode=OneWay}">
                                         <Border.Background>
@@ -110,7 +110,7 @@
                                 <StackPanel Margin="0,0,8,0">
                                     <TextBlock Text="+12" FontSize="8" HorizontalAlignment="Center"
                                                Foreground="{DynamicResource MutedBrush}"/>
-                                    <Slider Style="{StaticResource Fader}" Height="188" Minimum="-36" Maximum="12"
+                                     <Slider Style="{StaticResource Fader}" Height="125" Minimum="-36" Maximum="12"
                                             Tag="{DynamicResource AccentBrush}"
                                             Value="{Binding InputGain, UpdateSourceTrigger=PropertyChanged}"/>
                                     <TextBlock Text="-36" FontSize="8" HorizontalAlignment="Center"
@@ -267,7 +267,7 @@
                                 <StackPanel Margin="0,0,8,0">
                                     <TextBlock Text="100%" FontSize="8" HorizontalAlignment="Center"
                                                Foreground="{DynamicResource MutedBrush}"/>
-                                    <Slider Style="{StaticResource Fader}" Height="150" Minimum="0" Maximum="1"
+                                     <Slider Style="{StaticResource Fader}" Height="125" Minimum="0" Maximum="1"
                                             Tag="{DynamicResource GreenBrush}"
                                             Value="{Binding SystemVolume, UpdateSourceTrigger=PropertyChanged}"/>
                                     <TextBlock Text="0%" FontSize="8" HorizontalAlignment="Center"
@@ -363,7 +363,7 @@
                                 <StackPanel Margin="0,0,8,0">
                                     <TextBlock Text="100%" FontSize="8" HorizontalAlignment="Center"
                                                Foreground="{DynamicResource MutedBrush}"/>
-                                    <Slider Style="{StaticResource Fader}" Height="140" Minimum="0" Maximum="1"
+                                     <Slider Style="{StaticResource Fader}" Height="125" Minimum="0" Maximum="1"
                                             Tag="{DynamicResource YellowBrush}"
                                             Value="{Binding SpotifyVolume, UpdateSourceTrigger=PropertyChanged}"/>
                                     <TextBlock Text="0%" FontSize="8" HorizontalAlignment="Center"
