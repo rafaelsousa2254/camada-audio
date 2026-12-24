@@ -33,6 +33,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private double _inputGain;
     private bool _busy;
     private bool _systemCaptureEnabled;
+    private bool _spotifyCaptureEnabled;
     private AudioDevice? _selectedSystemOutput;
     private string? _toastMessage;
     private string _currentView = "Mesa";
@@ -174,10 +175,20 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         get => _selectedSystemOutput;
         set { _selectedSystemOutput = value; OnChanged(); UpdateCommands(); }
     }
+    public bool SpotifyCaptureEnabled
+    {
+        get => _spotifyCaptureEnabled;
+        set { _spotifyCaptureEnabled = value; OnChanged(); UpdateCommands(); }
+    }
     public double SystemVolume
     {
         get => _engine.SystemGain;
         set { _engine.SystemGain = (float)value; OnChanged(); }
+    }
+    public double SpotifyVolume
+    {
+        get => _engine.SpotifyGain;
+        set { _engine.SpotifyGain = (float)value; OnChanged(); }
     }
     public bool GateEnabled { get => _engine.Pipeline.GateEnabled; set { _engine.Pipeline.GateEnabled = value; OnChanged(); } }
     public double GateThresholdDb { get => _engine.Pipeline.Gate.ThresholdDb; set { _engine.Pipeline.Gate.ThresholdDb = (float)value; OnChanged(); } }
@@ -320,13 +331,14 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             _engine.InputGainDb = (float)InputGain;
             var systemId = SystemCaptureEnabled ? SelectedSystemOutput?.Id : null;
+            var spotifyId = SpotifyCaptureEnabled ? (SelectedSystemOutput?.Id ?? Outputs.FirstOrDefault()?.Id) : null;
             var outputs = new Dictionary<AudioBusId, string>();
             if (!string.IsNullOrWhiteSpace(MonitorOutputId)) outputs[AudioBusId.A1] = MonitorOutputId!;
             if (!string.IsNullOrWhiteSpace(TransmissionOutputId)) outputs[AudioBusId.B1] = TransmissionOutputId!;
             if (SelectedA2Output is not null) outputs[AudioBusId.A2] = SelectedA2Output.Id;
             if (SelectedA3Output is not null) outputs[AudioBusId.A3] = SelectedA3Output.Id;
             if (SelectedB2Output is not null) outputs[AudioBusId.B2] = SelectedB2Output.Id;
-            _engine.Start(SelectedInput.Id, outputs, systemId);
+            _engine.Start(SelectedInput.Id, outputs, systemId, spotifyId);
             MonitorLevel = TransmissionLevel = A2Level = A3Level = B2Level = InputLevel = 0;
             Status = "Roteamento ativo";
             StatusDetail = systemId is null

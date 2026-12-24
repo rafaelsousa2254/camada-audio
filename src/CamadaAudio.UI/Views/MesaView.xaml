@@ -316,20 +316,19 @@
                 </views:ChannelStrip.Body>
                 </views:ChannelStrip>
 
-                <!-- 05 · SPOTIFY: canal ainda sem captura por aplicativo (Etapa 6) — desligado de verdade. -->
+                <!-- 05 · SPOTIFY E APLICATIVOS (Captura por aplicativo via WASAPI Loopback) -->
                 <views:ChannelStrip Width="190" Margin="0,0,8,0" Number="05" Title="SPOTIFY"
-                                    Footer="Em breve · captura por aplicativo"
+                                    Footer="Captura por aplicativo"
                                     Accent="{DynamicResource YellowBrush}" AccentDim="{DynamicResource YellowDimBrush}"
-                                    Badge="DESLIGADO" BadgeBackground="{DynamicResource PanelAltBrush}"
-                                    BadgeForeground="{DynamicResource MutedBrush}" IsEnabled="False"><views:ChannelStrip.Body>
+                                    Badge="ATIVO" BadgeBackground="{DynamicResource YellowDimBrush}"
+                                    BadgeForeground="{DynamicResource YellowBrush}"><views:ChannelStrip.Body>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="CAPTURA POR APLICATIVO" Style="{StaticResource SectionLabel}"/>
-                        <Border Background="{DynamicResource WellBrush}" BorderBrush="{DynamicResource LineStrongBrush}"
-                                BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,8,0,0">
-                            <TextBlock Text="Integração com Spotify e outros apps chega na Etapa 6. Até lá este canal fica desligado."
-                                       FontSize="10" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
-                        </Border>
-                        <Grid Margin="0,12,0,0">
+                        <CheckBox Content="Capturar áudio do Spotify / Apps" FontSize="11" Margin="0,8,0,0"
+                                  IsChecked="{Binding SpotifyCaptureEnabled}"
+                                  IsEnabled="{Binding DeviceSelectionEnabled}"/>
+                        <Grid Margin="0,12,0,0"
+                              Visibility="{Binding SpotifyCaptureEnabled, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -339,14 +338,16 @@
                                     <TextBlock Text="100%" FontSize="8" HorizontalAlignment="Center"
                                                Foreground="{DynamicResource MutedBrush}"/>
                                     <Slider Style="{StaticResource Fader}" Height="150" Minimum="0" Maximum="1"
-                                            Tag="{DynamicResource YellowBrush}" Value="0" IsEnabled="False"/>
+                                            Tag="{DynamicResource YellowBrush}"
+                                            Value="{Binding SpotifyVolume, UpdateSourceTrigger=PropertyChanged}"/>
                                     <TextBlock Text="0%" FontSize="8" HorizontalAlignment="Center"
                                                Foreground="{DynamicResource MutedBrush}"/>
                                 </StackPanel>
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="VOLUME DO CANAL" Style="{StaticResource SectionLabel}"/>
-                                    <TextBlock Text="—" FontSize="17" FontWeight="Bold"
-                                               Foreground="{DynamicResource MutedBrush}"/>
+                                    <TextBlock Text="VOLUME" Style="{StaticResource SectionLabel}"/>
+                                    <TextBlock Text="{Binding SpotifyVolume, StringFormat={}{0:P0}}"
+                                               FontSize="17" FontWeight="Bold"
+                                               Foreground="{DynamicResource YellowBrush}"/>
                                 </StackPanel>
                             </StackPanel>
                         </Grid>

@@ -42,12 +42,16 @@ public sealed class MicrophoneAudioEngine : IDisposable
     private bool _disposed;
     private float _inputGainDb;
     private float _systemGain = 1f;
+    private float _spotifyGain = 1f;
+    private WasapiLoopbackCapture? _spotifyLoopback;
+    private MMDevice? _spotifyDevice;
+    private BufferedWaveProvider? _spotifyFeed;
 
     private const int RecoveryAttempts = 15;
     private const int RecoveryDelayMs = 1000;
 
     internal sealed record StartArgs(string CaptureId, IReadOnlyDictionary<AudioBusId, string> Outputs,
-        string? SystemCaptureId);
+        string? SystemCaptureId, string? SpotifyCaptureId = null);
 
     public event EventHandler<BusLevelEventArgs>? BusLevelChanged;
 
@@ -69,6 +73,7 @@ public sealed class MicrophoneAudioEngine : IDisposable
     public bool IsRecovering => _recovering;
     public float InputGainDb { get => _inputGainDb; set => _inputGainDb = Math.Clamp(value, -36f, 12f); }
     public float SystemGain { get => _systemGain; set => _systemGain = Math.Clamp(value, 0f, 1f); }
+    public float SpotifyGain { get => _spotifyGain; set => _spotifyGain = Math.Clamp(value, 0f, 1f); }
     public VoicePipeline Pipeline { get; } = new();
 
     /// <summary>Para quais barramentos o microfone (e o loopback do sistema) é enviado.</summary>
@@ -90,11 +95,11 @@ public sealed class MicrophoneAudioEngine : IDisposable
             .Select(device => new AudioDevice(device.ID, device.FriendlyName)).ToArray();
     }
 
-    public void Start(string captureId, IReadOnlyDictionary<AudioBusId, string> outputs, string? systemCaptureId = null)
+    public void Start(string captureId, IReadOnlyDictionary<AudioBusId, string> outputs, string? systemCaptureId = null, string? spotifyCaptureId = null)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ValidateStart(_mixer, outputs, systemCaptureId);
-        var args = new StartArgs(captureId, outputs, systemCaptureId);
+        var args = new StartArgs(captureId, outputs, systemCaptureId, spotifyCaptureId);
         lock (_lifecycle)
         {
             CancelRecovery();
@@ -171,15 +176,34 @@ public sealed class MicrophoneAudioEngine : IDisposable
                 };
                 sources.Add(Adapt(systemFeed.ToSampleProvider(), format));
             }
+
+            WasapiLoopbackCapture? spotifyLoopback = null;
+            MMDevice? spotifyDevice = null;
+            BufferedWaveProvider? spotifyFeed = null;
+            if (!string.IsNullOrWhiteSpace(args.SpotifyCaptureId))
+            {
+                spotifyDevice = enumerator.GetDevice(args.SpotifyCaptureId);
+                spotifyLoopback = new WasapiLoopbackCapture(spotifyDevice);
+                spotifyFeed = new BufferedWaveProvider(spotifyLoopback.WaveFormat)
+                {
+                    BufferDuration = TimeSpan.FromMilliseconds(400),
+                    DiscardOnBufferOverflow = true,
+                    ReadFully = true
+                };
+                sources.Add(Adapt(spotifyFeed.ToSampleProvider(), format));
+            }
             var mixer = new MixingSampleProvider(sources) { ReadFully = true };
 
             lock (_gate)
             {
                 _micFeed = micFeed;
                 _systemFeed = systemFeed;
+                _spotifyFeed = spotifyFeed;
                 _source = mixer;
                 _loopback = loopback;
                 _loopbackDevice = loopbackDevice;
+                _spotifyLoopback = spotifyLoopback;
+                _spotifyDevice = spotifyDevice;
                 _buses = [];
             }
 
@@ -197,6 +221,12 @@ public sealed class MicrophoneAudioEngine : IDisposable
                 loopback.DataAvailable += OnSystemDataAvailable;
                 loopback.RecordingStopped += OnSystemStopped;
                 loopback.StartRecording();
+            }
+            if (spotifyLoopback is not null)
+            {
+                spotifyLoopback.DataAvailable += OnSpotifyDataAvailable;
+                spotifyLoopback.RecordingStopped += OnSpotifyStopped;
+                spotifyLoopback.StartRecording();
             }
 
             BusState[] started;
@@ -337,6 +367,22 @@ public sealed class MicrophoneAudioEngine : IDisposable
         catch (Exception ex) { Faulted?.Invoke(this, $"Falha no áudio do sistema: {ex.Message}"); }
     }
 
+    private void OnSpotifyDataAvailable(object? sender, WaveInEventArgs e)
+    {
+        BufferedWaveProvider? feed;
+        WasapiLoopbackCapture? loopback;
+        lock (_gate) { feed = _spotifyFeed; loopback = _spotifyLoopback; }
+        try
+        {
+            if (feed is null || e.BytesRecorded <= 0) return;
+            var format = loopback?.WaveFormat;
+            var sampleFormat = format is null ? SampleFormat.IeeeFloat32 : Describe(format);
+            AudioBuffer.ApplyGain(e.Buffer, e.BytesRecorded, sampleFormat, _spotifyGain);
+            feed.AddSamples(e.Buffer, 0, e.BytesRecorded);
+        }
+        catch (Exception ex) { Faulted?.Invoke(this, $"Falha no áudio do Spotify: {ex.Message}"); }
+    }
+
     private static SampleFormat Describe(WaveFormat format)
         => format.Encoding switch
         {
@@ -363,6 +409,15 @@ public sealed class MicrophoneAudioEngine : IDisposable
             : $"Áudio do sistema interrompido: {e.Exception.Message}");
     }
 
+    private void OnSpotifyStopped(object? sender, StoppedEventArgs e)
+    {
+        if (_recovering || TryBeginRecovery()) return;
+        IsRunning = false;
+        Faulted?.Invoke(this, e.Exception is null
+            ? "Captura do Spotify encerrada pelo Windows"
+            : $"Áudio do Spotify interrompido: {e.Exception.Message}");
+    }
+
     // ==================== RECUPERAÇÃO DE DISPOSITIVOS ====================
 
     private void OnDeviceChanged(object? sender, DeviceChange change)
@@ -384,6 +439,7 @@ public sealed class MicrophoneAudioEngine : IDisposable
         yield return args.CaptureId;
         foreach (var outputId in args.Outputs.Values) yield return outputId;
         yield return args.SystemCaptureId;
+        yield return args.SpotifyCaptureId;
     }
 
     private static string? MissingDeviceId(StartArgs args)
@@ -505,15 +561,19 @@ public sealed class MicrophoneAudioEngine : IDisposable
         MMDevice? captureDevice;
         WasapiLoopbackCapture? loopback;
         MMDevice? loopbackDevice;
+        WasapiLoopbackCapture? spotifyLoopback;
+        MMDevice? spotifyDevice;
         Dictionary<AudioBusId, BusState> buses;
         lock (_gate)
         {
             capture = _capture; captureDevice = _captureDevice;
             loopback = _loopback; loopbackDevice = _loopbackDevice;
+            spotifyLoopback = _spotifyLoopback; spotifyDevice = _spotifyDevice;
             buses = _buses;
             _capture = null; _captureDevice = null;
             _loopback = null; _loopbackDevice = null;
-            _micFeed = null; _systemFeed = null; _source = null;
+            _spotifyLoopback = null; _spotifyDevice = null;
+            _micFeed = null; _systemFeed = null; _spotifyFeed = null; _source = null;
             _buses = AudioBusIdExtensions.All.ToDictionary(b => b, b => new BusState(b, _mixer.Get(b)));
             IsRunning = false;
         }
@@ -531,9 +591,17 @@ public sealed class MicrophoneAudioEngine : IDisposable
             try { if (loopback.CaptureState != CaptureState.Stopped) loopback.StopRecording(); } catch { }
             loopback.Dispose();
         }
+        if (spotifyLoopback is not null)
+        {
+            spotifyLoopback.DataAvailable -= OnSpotifyDataAvailable;
+            spotifyLoopback.RecordingStopped -= OnSpotifyStopped;
+            try { if (spotifyLoopback.CaptureState != CaptureState.Stopped) spotifyLoopback.StopRecording(); } catch { }
+            spotifyLoopback.Dispose();
+        }
         foreach (var bus in buses.Values) DisposeBus(bus);
         captureDevice?.Dispose();
         loopbackDevice?.Dispose();
+        spotifyDevice?.Dispose();
         if (clearArgs) lock (_gate) _startArgs = null;
     }
 
