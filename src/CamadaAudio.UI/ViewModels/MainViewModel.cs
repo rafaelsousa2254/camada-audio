@@ -19,10 +19,16 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private AudioDevice? _selectedInput;
     private AudioDevice? _selectedMonitorOutput;
     private AudioDevice? _selectedTransmissionOutput;
+    private AudioDevice? _selectedA2Output;
+    private AudioDevice? _selectedA3Output;
+    private AudioDevice? _selectedB2Output;
     private string _status = "Carregando dispositivos WASAPI…";
     private string _statusDetail = "Escolha os barramentos que receberão o microfone.";
     private double _monitorLevel;
     private double _transmissionLevel;
+    private double _a2Level;
+    private double _a3Level;
+    private double _b2Level;
     private double _inputLevel;
     private double _inputGain;
     private bool _busy;
@@ -83,6 +89,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             if (args.Bus == AudioBusId.A1) MonitorLevel = args.Level * 100;
             else if (args.Bus == AudioBusId.B1) TransmissionLevel = args.Level * 100;
+            else if (args.Bus == AudioBusId.A2) A2Level = args.Level * 100;
+            else if (args.Bus == AudioBusId.A3) A3Level = args.Level * 100;
+            else if (args.Bus == AudioBusId.B2) B2Level = args.Level * 100;
         });
         _engine.InputLevelChanged += (_, level) =>
             Application.Current?.Dispatcher.BeginInvoke(() => InputLevel = level * 100);
@@ -148,10 +157,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public string ViewDescription => IsBibliotecaView
         ? "Importe arquivos e defina destinos, volume e loop por som."
         : IsEfeitosView
-        ? "Processamento em tempo real aplicado só na voz, antes dos barramentos Monitor e Transmissão."
+        ? "Processamento em tempo real aplicado só na voz, antes dos barramentos A1–A3 e B1–B2."
         : IsPerfisView
         ? "Perfis guardam dispositivos, volumes, roteamento e efeitos no SQLite."
-        : "Monitor e Transmissão operam com volume, mute e medidor independentes.";
+        : "A1–A3 (físicos) e B1–B2 (virtuais) operam com volume, mute e medidor independentes.";
     public string ImportCategory { get => _importCategory; set { _importCategory = value; OnChanged(); } }
     public string? MonitorOutputId => SelectedMonitorOutput?.Id;
     public string? TransmissionOutputId => SelectedTransmissionOutput?.Id;
@@ -200,10 +209,16 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public AudioDevice? SelectedInput { get => _selectedInput; set { _selectedInput = value; OnChanged(); UpdateCommands(); } }
     public AudioDevice? SelectedMonitorOutput { get => _selectedMonitorOutput; set { _selectedMonitorOutput = value; OnChanged(); OnChanged(nameof(MonitorOutputId)); OnChanged(nameof(MonitorRouteEnabled)); UpdateCommands(); } }
     public AudioDevice? SelectedTransmissionOutput { get => _selectedTransmissionOutput; set { _selectedTransmissionOutput = value; OnChanged(); OnChanged(nameof(TransmissionOutputId)); OnChanged(nameof(TransmissionRouteEnabled)); UpdateCommands(); } }
+    public AudioDevice? SelectedA2Output { get => _selectedA2Output; set { _selectedA2Output = value; OnChanged(); OnChanged(nameof(A2RouteEnabled)); UpdateCommands(); } }
+    public AudioDevice? SelectedA3Output { get => _selectedA3Output; set { _selectedA3Output = value; OnChanged(); OnChanged(nameof(A3RouteEnabled)); UpdateCommands(); } }
+    public AudioDevice? SelectedB2Output { get => _selectedB2Output; set { _selectedB2Output = value; OnChanged(); OnChanged(nameof(B2RouteEnabled)); UpdateCommands(); } }
     public string Status { get => _status; private set { _status = value; OnChanged(); } }
     public string StatusDetail { get => _statusDetail; private set { _statusDetail = value; OnChanged(); } }
     public double MonitorLevel { get => _monitorLevel; private set { _monitorLevel = value; OnChanged(); } }
     public double TransmissionLevel { get => _transmissionLevel; private set { _transmissionLevel = value; OnChanged(); } }
+    public double A2Level { get => _a2Level; private set { _a2Level = value; OnChanged(); } }
+    public double A3Level { get => _a3Level; private set { _a3Level = value; OnChanged(); } }
+    public double B2Level { get => _b2Level; private set { _b2Level = value; OnChanged(); } }
     public double InputLevel { get => _inputLevel; private set { _inputLevel = value; OnChanged(); } }
     public double InputGain { get => _inputGain; set { _inputGain = value; _engine.InputGainDb = (float)value; OnChanged(); } }
     public double MonitorVolume { get => _mixer.A1.Volume; set { _mixer.A1.Volume = (float)value; OnChanged(); } }
@@ -212,11 +227,30 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public bool TransmissionRouted { get => _mixer.B1.Routed; set { _mixer.B1.Routed = value; OnChanged(); UpdateCommands(); } }
     public bool MonitorMuted { get => _mixer.A1.Muted; set { _mixer.A1.Muted = value; OnChanged(); } }
     public bool TransmissionMuted { get => _mixer.B1.Muted; set { _mixer.B1.Muted = value; OnChanged(); } }
+    public double A2Volume { get => _mixer.A2.Volume; set { _mixer.A2.Volume = (float)value; OnChanged(); } }
+    public double A3Volume { get => _mixer.A3.Volume; set { _mixer.A3.Volume = (float)value; OnChanged(); } }
+    public double B2Volume { get => _mixer.B2.Volume; set { _mixer.B2.Volume = (float)value; OnChanged(); } }
+    public bool A2Routed { get => _mixer.A2.Routed; set { _mixer.A2.Routed = value; OnChanged(); UpdateCommands(); } }
+    public bool A3Routed { get => _mixer.A3.Routed; set { _mixer.A3.Routed = value; OnChanged(); UpdateCommands(); } }
+    public bool B2Routed { get => _mixer.B2.Routed; set { _mixer.B2.Routed = value; OnChanged(); UpdateCommands(); } }
+    public bool A2Muted { get => _mixer.A2.Muted; set { _mixer.A2.Muted = value; OnChanged(); } }
+    public bool A3Muted { get => _mixer.A3.Muted; set { _mixer.A3.Muted = value; OnChanged(); } }
+    public bool B2Muted { get => _mixer.B2.Muted; set { _mixer.B2.Muted = value; OnChanged(); } }
+
+    // Chips "ENVIAR PARA" do strip do microfone: quais barramentos recebem a captura.
+    public bool MicRouteA1 { get => _engine.MicRoute.Has(AudioBusId.A1); set { _engine.MicRoute.Set(AudioBusId.A1, value); OnChanged(); UpdateCommands(); } }
+    public bool MicRouteA2 { get => _engine.MicRoute.Has(AudioBusId.A2); set { _engine.MicRoute.Set(AudioBusId.A2, value); OnChanged(); UpdateCommands(); } }
+    public bool MicRouteA3 { get => _engine.MicRoute.Has(AudioBusId.A3); set { _engine.MicRoute.Set(AudioBusId.A3, value); OnChanged(); UpdateCommands(); } }
+    public bool MicRouteB1 { get => _engine.MicRoute.Has(AudioBusId.B1); set { _engine.MicRoute.Set(AudioBusId.B1, value); OnChanged(); UpdateCommands(); } }
+    public bool MicRouteB2 { get => _engine.MicRoute.Has(AudioBusId.B2); set { _engine.MicRoute.Set(AudioBusId.B2, value); OnChanged(); UpdateCommands(); } }
     public bool Busy { get => _busy; internal set { _busy = value; OnChanged(); UpdateCommands(); } }
     public bool IsRunning => _engine.IsRunning;
     public bool DeviceSelectionEnabled => !IsRunning;
     public bool MonitorRouteEnabled => !IsRunning || SelectedMonitorOutput is not null;
     public bool TransmissionRouteEnabled => !IsRunning || SelectedTransmissionOutput is not null;
+    public bool A2RouteEnabled => !IsRunning || SelectedA2Output is not null;
+    public bool A3RouteEnabled => !IsRunning || SelectedA3Output is not null;
+    public bool B2RouteEnabled => !IsRunning || SelectedB2Output is not null;
     public string RunLabel => IsRunning ? "MOTOR ATIVO" : "PARADO";
     public ICommand RefreshCommand { get; }
     public ICommand StartCommand { get; }
@@ -256,6 +290,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             SelectedTransmissionOutput = Outputs.FirstOrDefault(x => x.Id == SelectedTransmissionOutput?.Id)
                 ?? Outputs.FirstOrDefault(x => x.Name.Contains("CABLE Input", StringComparison.OrdinalIgnoreCase))
                 ?? Outputs.FirstOrDefault();
+            SelectedA2Output = Outputs.FirstOrDefault(x => x.Id == SelectedA2Output?.Id);
+            SelectedA3Output = Outputs.FirstOrDefault(x => x.Id == SelectedA3Output?.Id);
+            SelectedB2Output = Outputs.FirstOrDefault(x => x.Id == SelectedB2Output?.Id);
             SelectedSystemOutput = Outputs.FirstOrDefault(x => x.Id == SelectedSystemOutput?.Id)
                 ?? SelectedMonitorOutput ?? Outputs.FirstOrDefault();
             Status = Inputs.Count == 0 || Outputs.Count == 0 ? "Dispositivo não encontrado" : "Dispositivos prontos";
@@ -267,9 +304,13 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     }
 
     private bool CanStart(object? _) => !Busy && !IsRunning && SelectedInput is not null &&
-        (MonitorRouted || TransmissionRouted) &&
+        (MonitorRouted || TransmissionRouted || A2Routed || A3Routed || B2Routed) &&
         (!MonitorRouted || SelectedMonitorOutput is not null) &&
         (!TransmissionRouted || SelectedTransmissionOutput is not null) &&
+        (!A2Routed || SelectedA2Output is not null) &&
+        (!A3Routed || SelectedA3Output is not null) &&
+        (!B2Routed || SelectedB2Output is not null) &&
+        (MicRouteA1 || MicRouteA2 || MicRouteA3 || MicRouteB1 || MicRouteB2) &&
         (!SystemCaptureEnabled || SelectedSystemOutput is not null);
 
     private void Start()
@@ -282,8 +323,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             var outputs = new Dictionary<AudioBusId, string>();
             if (!string.IsNullOrWhiteSpace(MonitorOutputId)) outputs[AudioBusId.A1] = MonitorOutputId!;
             if (!string.IsNullOrWhiteSpace(TransmissionOutputId)) outputs[AudioBusId.B1] = TransmissionOutputId!;
+            if (SelectedA2Output is not null) outputs[AudioBusId.A2] = SelectedA2Output.Id;
+            if (SelectedA3Output is not null) outputs[AudioBusId.A3] = SelectedA3Output.Id;
+            if (SelectedB2Output is not null) outputs[AudioBusId.B2] = SelectedB2Output.Id;
             _engine.Start(SelectedInput.Id, outputs, systemId);
-            MonitorLevel = TransmissionLevel = InputLevel = 0;
+            MonitorLevel = TransmissionLevel = A2Level = A3Level = B2Level = InputLevel = 0;
             Status = "Roteamento ativo";
             StatusDetail = systemId is null
                 ? $"Microfone: {SelectedInput.Name}. Cada barramento possui saída e controles independentes."
@@ -296,7 +340,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     private void Stop()
     {
-        _engine.Stop(); MonitorLevel = TransmissionLevel = InputLevel = 0;
+        _engine.Stop(); MonitorLevel = TransmissionLevel = A2Level = A3Level = B2Level = InputLevel = 0;
         Status = "Motor parado";
         StatusDetail = "Nenhum áudio está sendo capturado ou roteado.";
         ToastMessage = "Motor de áudio parado.";
@@ -305,7 +349,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     private void HandleFault(string message)
     {
-        _engine.Stop(); MonitorLevel = TransmissionLevel = InputLevel = 0;
+        _engine.Stop(); MonitorLevel = TransmissionLevel = A2Level = A3Level = B2Level = InputLevel = 0;
         Status = "Áudio interrompido"; StatusDetail = message;
         ToastMessage = $"Alerta de áudio: {message}";
         UpdateCommands();
@@ -331,7 +375,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         (LoadProfileCommand as RelayCommand)?.RaiseCanExecuteChanged();
         (DeleteProfileCommand as RelayCommand)?.RaiseCanExecuteChanged();
         OnChanged(nameof(IsRunning)); OnChanged(nameof(DeviceSelectionEnabled));
-        OnChanged(nameof(MonitorRouteEnabled)); OnChanged(nameof(TransmissionRouteEnabled)); OnChanged(nameof(RunLabel));
+        OnChanged(nameof(MonitorRouteEnabled)); OnChanged(nameof(TransmissionRouteEnabled));
+        OnChanged(nameof(A2RouteEnabled)); OnChanged(nameof(A3RouteEnabled)); OnChanged(nameof(B2RouteEnabled));
+        OnChanged(nameof(RunLabel));
     }
     public void SetNotice(string message) { Status = "Aviso"; StatusDetail = message; ToastMessage = message; }
 

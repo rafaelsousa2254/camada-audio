@@ -130,6 +130,36 @@
                                 <ColumnDefinition/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
+                            <TextBlock Text="Saída A2" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding A2Volume, StringFormat={}{0:P0}}"
+                                       FontSize="11" Foreground="{DynamicResource OrangeBrush}"
+                                       HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Saída A3" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding A3Volume, StringFormat={}{0:P0}}"
+                                       FontSize="11" Foreground="{DynamicResource YellowBrush}"
+                                       HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Virtual B2" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding B2Volume, StringFormat={}{0:P0}}"
+                                       FontSize="11" Foreground="{DynamicResource AccentBrush}"
+                                       HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
                             <TextBlock Text="Ganho entrada" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
                             <TextBlock Grid.Column="1" Text="{Binding InputGain, StringFormat={}{0:0.#} dB}"
                                        FontSize="11" Foreground="{DynamicResource AccentBrush}"

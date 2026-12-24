@@ -40,6 +40,20 @@
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
+                            <TextBlock Text="ENVIAR PARA O BARRAMENTO" Style="{StaticResource SectionLabel}"
+                                       Margin="0,10,0,0"/>
+                            <WrapPanel Margin="0,4,0,0">
+                                <CheckBox Content="A1" FontSize="11" Margin="0,0,12,0"
+                                          IsChecked="{Binding MicRouteA1}"/>
+                                <CheckBox Content="A2" FontSize="11" Margin="0,0,12,0"
+                                          IsChecked="{Binding MicRouteA2}"/>
+                                <CheckBox Content="A3" FontSize="11" Margin="0,0,12,0"
+                                          IsChecked="{Binding MicRouteA3}"/>
+                                <CheckBox Content="B1" FontSize="11" Margin="0,0,12,0"
+                                          IsChecked="{Binding MicRouteB1}"/>
+                                <CheckBox Content="B2" FontSize="11"
+                                          IsChecked="{Binding MicRouteB2}"/>
+                            </WrapPanel>
                         </StackPanel>
 
                         <!-- VU real + fader vertical de ganho (estilo console). -->
@@ -342,32 +356,71 @@
             </StackPanel>
         </ScrollViewer>
 
-        <!-- ==================== MASTERS: MONITOR E TRANSMISSÃO ==================== -->
-        <StackPanel Grid.Row="0" Grid.Column="2">
-            <views:BusMasterCard Title="Monitor" Subtitle="O que você escuta" Icon="◖"
-                                 PanelBackground="{DynamicResource GreenDimBrush}" PanelBorder="{DynamicResource GreenBrush}"
-                                 Accent="{DynamicResource GreenBrush}" MeterBackground="{DynamicResource GreenDimBrush}"
-                                 Volume="{Binding MonitorVolume, Mode=TwoWay}"
-                                 Level="{Binding MonitorLevel, Mode=OneWay}"
-                                 Outputs="{Binding Outputs}"
-                                 SelectedOutput="{Binding SelectedMonitorOutput, Mode=TwoWay}"
-                                 DevicesEnabled="{Binding DeviceSelectionEnabled}"
-                                 Muted="{Binding MonitorMuted, Mode=TwoWay}"
-                                 Routed="{Binding MonitorRouted, Mode=TwoWay}"
-                                 RouteEnabled="{Binding MonitorRouteEnabled}"
-                                 Margin="0,0,0,10"/>
-            <views:BusMasterCard Title="Transmissão" Subtitle="O que os outros recebem" Icon="⌁"
-                                 PanelBackground="{DynamicResource CyanDimBrush}" PanelBorder="{DynamicResource CyanBrush}"
-                                 Accent="{DynamicResource CyanBrush}" MeterBackground="{DynamicResource CyanDimBrush}"
-                                 Volume="{Binding TransmissionVolume, Mode=TwoWay}"
-                                 Level="{Binding TransmissionLevel, Mode=OneWay}"
-                                 Outputs="{Binding Outputs}"
-                                 SelectedOutput="{Binding SelectedTransmissionOutput, Mode=TwoWay}"
-                                 DevicesEnabled="{Binding DeviceSelectionEnabled}"
-                                 Muted="{Binding TransmissionMuted, Mode=TwoWay}"
-                                 Routed="{Binding TransmissionRouted, Mode=TwoWay}"
-                                 RouteEnabled="{Binding TransmissionRouteEnabled}"/>
-        </StackPanel>
+        <!-- ==================== MASTERS: A1–A3 FÍSICOS E B1–B2 VIRTUAIS ==================== -->
+        <ScrollViewer Grid.Row="0" Grid.Column="2" VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <StackPanel>
+                <views:BusMasterCard Title="Monitor" Subtitle="A1 · o que você escuta" Icon="◖"
+                                     PanelBackground="{DynamicResource GreenDimBrush}" PanelBorder="{DynamicResource GreenBrush}"
+                                     Accent="{DynamicResource GreenBrush}" MeterBackground="{DynamicResource GreenDimBrush}"
+                                     Volume="{Binding MonitorVolume, Mode=TwoWay}"
+                                     Level="{Binding MonitorLevel, Mode=OneWay}"
+                                     Outputs="{Binding Outputs}"
+                                     SelectedOutput="{Binding SelectedMonitorOutput, Mode=TwoWay}"
+                                     DevicesEnabled="{Binding DeviceSelectionEnabled}"
+                                     Muted="{Binding MonitorMuted, Mode=TwoWay}"
+                                     Routed="{Binding MonitorRouted, Mode=TwoWay}"
+                                     RouteEnabled="{Binding MonitorRouteEnabled}"
+                                     Margin="0,0,0,10"/>
+                <views:BusMasterCard Title="Saída A2" Subtitle="A2 · o que você escuta" Icon="◈"
+                                     PanelBackground="{DynamicResource OrangeDimBrush}" PanelBorder="{DynamicResource OrangeBrush}"
+                                     Accent="{DynamicResource OrangeBrush}" MeterBackground="{DynamicResource OrangeDimBrush}"
+                                     Volume="{Binding A2Volume, Mode=TwoWay}"
+                                     Level="{Binding A2Level, Mode=OneWay}"
+                                     Outputs="{Binding Outputs}"
+                                     SelectedOutput="{Binding SelectedA2Output, Mode=TwoWay}"
+                                     DevicesEnabled="{Binding DeviceSelectionEnabled}"
+                                     Muted="{Binding A2Muted, Mode=TwoWay}"
+                                     Routed="{Binding A2Routed, Mode=TwoWay}"
+                                     RouteEnabled="{Binding A2RouteEnabled}"
+                                     Margin="0,0,0,10"/>
+                <views:BusMasterCard Title="Saída A3" Subtitle="A3 · o que você escuta" Icon="◆"
+                                     PanelBackground="{DynamicResource YellowDimBrush}" PanelBorder="{DynamicResource YellowBrush}"
+                                     Accent="{DynamicResource YellowBrush}" MeterBackground="{DynamicResource YellowDimBrush}"
+                                     Volume="{Binding A3Volume, Mode=TwoWay}"
+                                     Level="{Binding A3Level, Mode=OneWay}"
+                                     Outputs="{Binding Outputs}"
+                                     SelectedOutput="{Binding SelectedA3Output, Mode=TwoWay}"
+                                     DevicesEnabled="{Binding DeviceSelectionEnabled}"
+                                     Muted="{Binding A3Muted, Mode=TwoWay}"
+                                     Routed="{Binding A3Routed, Mode=TwoWay}"
+                                     RouteEnabled="{Binding A3RouteEnabled}"
+                                     Margin="0,0,0,10"/>
+                <views:BusMasterCard Title="Transmissão" Subtitle="B1 · o que os outros recebem" Icon="⌁"
+                                     PanelBackground="{DynamicResource CyanDimBrush}" PanelBorder="{DynamicResource CyanBrush}"
+                                     Accent="{DynamicResource CyanBrush}" MeterBackground="{DynamicResource CyanDimBrush}"
+                                     Volume="{Binding TransmissionVolume, Mode=TwoWay}"
+                                     Level="{Binding TransmissionLevel, Mode=OneWay}"
+                                     Outputs="{Binding Outputs}"
+                                     SelectedOutput="{Binding SelectedTransmissionOutput, Mode=TwoWay}"
+                                     DevicesEnabled="{Binding DeviceSelectionEnabled}"
+                                     Muted="{Binding TransmissionMuted, Mode=TwoWay}"
+                                     Routed="{Binding TransmissionRouted, Mode=TwoWay}"
+                                     RouteEnabled="{Binding TransmissionRouteEnabled}"
+                                     Margin="0,0,0,10"/>
+                <views:BusMasterCard Title="Virtual B2" Subtitle="B2 · o que os outros recebem" Icon="⌁"
+                                     PanelBackground="{DynamicResource AccentDimBrush}" PanelBorder="{DynamicResource AccentBrush}"
+                                     Accent="{DynamicResource AccentBrush}" MeterBackground="{DynamicResource AccentDimBrush}"
+                                     Volume="{Binding B2Volume, Mode=TwoWay}"
+                                     Level="{Binding B2Level, Mode=OneWay}"
+                                     Outputs="{Binding Outputs}"
+                                     SelectedOutput="{Binding SelectedB2Output, Mode=TwoWay}"
+                                     DevicesEnabled="{Binding DeviceSelectionEnabled}"
+                                     Muted="{Binding B2Muted, Mode=TwoWay}"
+                                     Routed="{Binding B2Routed, Mode=TwoWay}"
+                                     RouteEnabled="{Binding B2RouteEnabled}"/>
+            </StackPanel>
+        </ScrollViewer>
 
         <!-- ==================== AÇÕES E ESTADO ==================== -->
         <Grid Grid.Row="2" Grid.ColumnSpan="3">
