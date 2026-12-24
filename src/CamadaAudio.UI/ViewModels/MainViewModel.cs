@@ -34,6 +34,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private string _currentView = "Mesa";
     private string _importCategory = "Geral";
     private readonly DispatcherTimer _playbackTimer;
+    private readonly DispatcherTimer _toastTimer = new() { Interval = TimeSpan.FromMilliseconds(ToastLifetimeMs) };
+    private const int ToastLifetimeMs = 4000;
 
     public MainViewModel()
     {
@@ -61,6 +63,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             foreach (var item in Sounds) item.NotifyPlaying();
         };
         _playbackTimer.Start();
+        _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); ToastMessage = null; };
         ReloadSounds();
         _engine.BusLevelChanged += (_, args) => Application.Current?.Dispatcher.BeginInvoke(() =>
         {
@@ -101,7 +104,18 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public string ImportCategory { get => _importCategory; set { _importCategory = value; OnChanged(); } }
     public string? MonitorOutputId => SelectedMonitorOutput?.Id;
     public string? TransmissionOutputId => SelectedTransmissionOutput?.Id;
-    public string? ToastMessage { get => _toastMessage; set { _toastMessage = value; OnChanged(); OnChanged(nameof(HasToast)); } }
+    public string? ToastMessage
+    {
+        get => _toastMessage;
+        set
+        {
+            _toastMessage = value;
+            OnChanged();
+            OnChanged(nameof(HasToast));
+            if (string.IsNullOrEmpty(value)) _toastTimer.Stop();
+            else { _toastTimer.Stop(); _toastTimer.Start(); }
+        }
+    }
     public bool HasToast => !string.IsNullOrEmpty(ToastMessage);
     public ICommand DismissToastCommand { get; }
     public IReadOnlyList<AudioDevice> Inputs { get; private set; } = Array.Empty<AudioDevice>();
@@ -203,31 +217,34 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         foreach (var item in Sounds) item.Dispose();
         Sounds.Clear();
-        foreach (var entry in Library.Sounds) Sounds.Add(new SoundItemViewModel(this, entry));
+        foreach (var entry in Library.Snapshot()) Sounds.Add(new SoundItemViewModel(this, entry));
         Categories.Clear();
-        foreach (var category in Library.Categories) Categories.Add(category);
+        foreach (var category in Library.CategorySnapshot()) Categories.Add(category);
     }
 
     private async void ImportSounds()
     {
-        var dialog = new Microsoft.Win32.OpenFileDialog
-        {
-            Multiselect = true,
-            Filter = "Arquivos de áudio|*.wav;*.mp3;*.ogg;*.flac|WAV (*.wav)|*.wav|MP3 (*.mp3)|*.mp3|OGG (*.ogg)|*.ogg|FLAC (*.flac)|*.flac"
-        };
-        if (dialog.ShowDialog() != true || Busy) return;
-        var files = dialog.FileNames;
-        var category = SoundLibraryService.SanitizeCategory(string.IsNullOrWhiteSpace(ImportCategory) ? "Geral" : ImportCategory);
-        if (category.Length == 0) category = "Geral";
-        Busy = true;
         try
         {
-            var count = await Task.Run(() => Library.Import(files, category).Count);
-            Application.Current?.Dispatcher.Invoke(ReloadSounds);
-            SetNotice(count == 1 ? "1 áudio importado na biblioteca." : $"{count} áudios importados na biblioteca.");
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Multiselect = true,
+                Filter = "Arquivos de áudio|*.wav;*.mp3;*.ogg;*.flac|WAV (*.wav)|*.wav|MP3 (*.mp3)|*.mp3|OGG (*.ogg)|*.ogg|FLAC (*.flac)|*.flac"
+            };
+            if (dialog.ShowDialog() != true || Busy) return;
+            var files = dialog.FileNames;
+            var category = SoundLibraryService.SanitizeCategory(string.IsNullOrWhiteSpace(ImportCategory) ? "Geral" : ImportCategory);
+            if (category.Length == 0) category = "Geral";
+            Busy = true;
+            try
+            {
+                var count = await Task.Run(() => Library.Import(files, category).Count);
+                Application.Current?.Dispatcher.Invoke(ReloadSounds);
+                SetNotice(count == 1 ? "1 áudio importado na biblioteca." : $"{count} áudios importados na biblioteca.");
+            }
+            finally { Busy = false; }
         }
         catch (Exception ex) { SetNotice($"Falha ao importar: {ex.Message}"); }
-        finally { Busy = false; }
     }
 
     private void PlaySound(SoundItemViewModel? item)
@@ -271,6 +288,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         var confirm = MessageBox.Show($"Remover \"{name}\" da biblioteca? O arquivo de áudio será excluído.",
             "Remover áudio", MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (confirm != MessageBoxResult.Yes) return;
+        Busy = true;
         try
         {
             Playback.StopSound(item.Id);
@@ -283,6 +301,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             SetNotice($"\"{name}\" removido da biblioteca.");
         }
         catch (Exception ex) { SetNotice($"Não foi possível remover: {ex.Message}"); }
+        finally { Busy = false; }
     }
 
     private void UpdateCommands()

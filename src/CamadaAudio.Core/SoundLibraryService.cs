@@ -37,9 +37,24 @@ public sealed class SoundLibraryService
     {
         var safe = SanitizeCategory(name);
         if (safe.Length == 0) throw new ArgumentException("Informe um nome de categoria.", nameof(name));
-        if (!Categories.Contains(safe, StringComparer.OrdinalIgnoreCase)) Categories.Add(safe);
-        Directory.CreateDirectory(Path.Combine(_root, safe));
-        Save();
+        lock (_sync)
+        {
+            if (!Categories.Contains(safe, StringComparer.OrdinalIgnoreCase)) Categories.Add(safe);
+            Directory.CreateDirectory(Path.Combine(_root, safe));
+            Save();
+        }
+    }
+
+    /// <summary>Copy of the entries, safe to iterate while another thread mutates the library.</summary>
+    public IReadOnlyList<SoundEntry> Snapshot()
+    {
+        lock (_sync) return Sounds.ToList();
+    }
+
+    /// <summary>Copy of the categories, safe to iterate while another thread mutates the library.</summary>
+    public IReadOnlyList<string> CategorySnapshot()
+    {
+        lock (_sync) return Categories.ToList();
     }
 
     public IReadOnlyList<SoundEntry> Import(IEnumerable<string> files, string category = "Geral")
@@ -56,56 +71,74 @@ public sealed class SoundLibraryService
             validated.Add((source, extension, Path.GetFileNameWithoutExtension(source)));
         }
         CreateCategory(category);
-        var imported = new List<SoundEntry>(validated.Count);
+        var copied = new List<(string Path, string Extension, string Name)>(validated.Count);
         foreach (var (source, extension, name) in validated)
         {
             var storedPath = Path.Combine(_root, category, $"{Guid.NewGuid():N}{extension}");
             File.Copy(source, storedPath);
-            var entry = new SoundEntry { Name = name, Category = category, FilePath = storedPath };
-            Sounds.Add(entry);
-            imported.Add(entry);
+            copied.Add((storedPath, extension, name));
         }
-        Save();
+        var imported = new List<SoundEntry>(copied.Count);
+        lock (_sync)
+        {
+            foreach (var (storedPath, extension, name) in copied)
+            {
+                var entry = new SoundEntry { Name = name, Category = category, FilePath = storedPath };
+                Sounds.Add(entry);
+                imported.Add(entry);
+            }
+            Save();
+        }
         return imported;
     }
 
     public void Rename(Guid id, string name)
     {
-        var entry = Find(id);
-        var safe = SanitizeCategory(name);
-        if (safe.Length == 0) throw new ArgumentException("Informe um nome para o áudio.", nameof(name));
-        var extension = Path.GetExtension(entry.FilePath);
-        var newPath = Path.Combine(_root, entry.Category, $"{safe}{extension}");
-        if (!string.Equals(Path.GetFullPath(newPath), Path.GetFullPath(entry.FilePath), StringComparison.OrdinalIgnoreCase))
+        lock (_sync)
         {
-            if (File.Exists(newPath)) newPath = Path.Combine(_root, entry.Category, $"{safe}-{entry.Id.ToString("N")[..8]}{extension}");
-            File.Move(entry.FilePath, newPath);
-            entry.FilePath = newPath;
+            var entry = Find(id);
+            var safe = SanitizeCategory(name);
+            if (safe.Length == 0) throw new ArgumentException("Informe um nome para o áudio.", nameof(name));
+            var extension = Path.GetExtension(entry.FilePath);
+            var newPath = Path.Combine(_root, entry.Category, $"{safe}{extension}");
+            if (!string.Equals(Path.GetFullPath(newPath), Path.GetFullPath(entry.FilePath), StringComparison.OrdinalIgnoreCase))
+            {
+                if (File.Exists(newPath)) newPath = Path.Combine(_root, entry.Category, $"{safe}-{entry.Id.ToString("N")[..8]}{extension}");
+                File.Move(entry.FilePath, newPath);
+                entry.FilePath = newPath;
+            }
+            entry.Name = safe;
+            Save();
         }
-        entry.Name = safe;
-        Save();
     }
 
     public void MoveToCategory(Guid id, string category)
     {
-        var entry = Find(id);
-        CreateCategory(category);
-        var safeCategory = SanitizeCategory(category);
-        if (string.Equals(entry.Category, safeCategory, StringComparison.OrdinalIgnoreCase)) return;
-        var newPath = Path.Combine(_root, safeCategory, Path.GetFileName(entry.FilePath));
-        if (File.Exists(newPath)) newPath = Path.Combine(_root, safeCategory, $"{entry.Id:N}{Path.GetExtension(entry.FilePath)}");
-        File.Move(entry.FilePath, newPath);
-        entry.FilePath = newPath;
-        entry.Category = safeCategory;
-        Save();
+        lock (_sync)
+        {
+            var entry = Find(id);
+            CreateCategory(category);
+            var safeCategory = SanitizeCategory(category);
+            if (string.Equals(entry.Category, safeCategory, StringComparison.OrdinalIgnoreCase)) return;
+            var newPath = Path.Combine(_root, safeCategory, Path.GetFileName(entry.FilePath));
+            if (File.Exists(newPath)) newPath = Path.Combine(_root, safeCategory, $"{entry.Id:N}{Path.GetExtension(entry.FilePath)}");
+            File.Move(entry.FilePath, newPath);
+            entry.FilePath = newPath;
+            entry.Category = safeCategory;
+            Save();
+        }
     }
 
     public void Remove(Guid id)
     {
-        var entry = Find(id);
-        Sounds.Remove(entry);
+        SoundEntry entry;
+        lock (_sync)
+        {
+            entry = Find(id);
+            Sounds.Remove(entry);
+            Save();
+        }
         if (File.Exists(entry.FilePath)) File.Delete(entry.FilePath);
-        Save();
     }
 
     public void Save()
