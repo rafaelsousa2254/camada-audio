@@ -80,6 +80,7 @@ src/
   CamadaAudio.Core/       Controles e serviços independentes da interface
   CamadaAudio.AudioEngine/ Captura, roteamento e reprodução WASAPI (NAudio)
   CamadaAudio.UI/
+    Assets/EyeAnimation/  Animação ASCII embutida (loop infinito, canto da janela)
     Converters/           Conversores de binding WPF
     Hotkeys/              Registro de atalhos globais (RegisterHotKey)
     ViewModels/           Estado e comandos da aplicação (VM + coordinators)

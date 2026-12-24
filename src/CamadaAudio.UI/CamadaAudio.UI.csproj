@@ -16,5 +16,15 @@
     <ProjectReference Include="..\CamadaAudio.AudioEngine\CamadaAudio.AudioEngine.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\EyeAnimation\index.html" />
+    <EmbeddedResource Include="Assets\EyeAnimation\style.css" />
+    <EmbeddedResource Include="Assets\EyeAnimation\script.js" />
+  </ItemGroup>
+
 </Project>
 

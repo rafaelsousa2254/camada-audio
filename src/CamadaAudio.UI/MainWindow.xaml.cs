@@ -18,7 +18,11 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = _viewModel;
-        Loaded += (_, _) => ApplyDarkTitleBar();
+        Loaded += async (_, _) =>
+        {
+            ApplyDarkTitleBar();
+            await StartEyeAnimationAsync();
+        };
         SourceInitialized += (_, _) =>
         {
             var hwnd = new WindowInteropHelper(this).Handle;
@@ -36,6 +40,21 @@ public partial class MainWindow : Window
             DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkModeBefore20H1, ref on, sizeof(int));
     }
 
+    private async Task StartEyeAnimationAsync()
+    {
+        try
+        {
+            await EyeWebView.EnsureCoreWebView2Async();
+            EyeWebView.CoreWebView2.NavigateToString(EyeAnimationPage.Build());
+        }
+        catch (Exception ex)
+        {
+            // Sem WebView2 (runtime ausente) o widget simplesmente não aparece.
+            EyeWidget.Visibility = Visibility.Collapsed;
+            System.Diagnostics.Debug.WriteLine($"EyeAnimation indisponível: {ex.Message}");
+        }
+    }
+
     [DllImport("dwmapi.dll", PreserveSig = true)]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
@@ -43,5 +62,6 @@ public partial class MainWindow : Window
     {
         _hotkeys?.Dispose();
         _viewModel.Dispose();
+        try { EyeWebView.Dispose(); } catch { /* widget pode ter colapsado */ }
     }
 }
