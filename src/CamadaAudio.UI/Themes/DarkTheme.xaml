@@ -1,29 +1,29 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- ===================== PALETA · CONSOLE ESCURO ===================== -->
-    <SolidColorBrush x:Key="BgBrush" Color="#090B12"/>
-    <SolidColorBrush x:Key="RailBrush" Color="#0D101A"/>
-    <SolidColorBrush x:Key="PanelBrush" Color="#121725"/>
-    <SolidColorBrush x:Key="PanelAltBrush" Color="#192033"/>
-    <SolidColorBrush x:Key="WellBrush" Color="#08090B"/>
-    <SolidColorBrush x:Key="LineBrush" Color="#232B3D"/>
-    <SolidColorBrush x:Key="LineStrongBrush" Color="#35415B"/>
-    <SolidColorBrush x:Key="TextBrush" Color="#E9ECF1"/>
-    <SolidColorBrush x:Key="MutedBrush" Color="#79808D"/>
-    <SolidColorBrush x:Key="AccentBrush" Color="#9B6DFF"/>
-    <SolidColorBrush x:Key="AccentDimBrush" Color="#261B49"/>
-    <SolidColorBrush x:Key="CyanBrush" Color="#42B8FF"/>
-    <SolidColorBrush x:Key="CyanDimBrush" Color="#172B3B"/>
-    <SolidColorBrush x:Key="GreenBrush" Color="#19D889"/>
-    <SolidColorBrush x:Key="GreenDimBrush" Color="#123628"/>
-    <SolidColorBrush x:Key="OrangeBrush" Color="#FF9F43"/>
-    <SolidColorBrush x:Key="OrangeDimBrush" Color="#3A2A14"/>
-    <SolidColorBrush x:Key="YellowBrush" Color="#FFD400"/>
-    <SolidColorBrush x:Key="YellowDimBrush" Color="#3A3413"/>
-    <SolidColorBrush x:Key="PurpleBrush" Color="#9B6DFF"/>
-    <SolidColorBrush x:Key="RedBrush" Color="#FF4D4F"/>
-    <SolidColorBrush x:Key="RedDimBrush" Color="#3A1416"/>
+    <!-- ===================== PALETA · CONSOLE PROFISSIONAL (Preto, Amarelo Ouro, Verde Neon, Vermelho Mute) ===================== -->
+    <SolidColorBrush x:Key="BgBrush" Color="#050505"/>
+    <SolidColorBrush x:Key="RailBrush" Color="#090909"/>
+    <SolidColorBrush x:Key="PanelBrush" Color="#121212"/>
+    <SolidColorBrush x:Key="PanelAltBrush" Color="#1C1C1E"/>
+    <SolidColorBrush x:Key="WellBrush" Color="#020202"/>
+    <SolidColorBrush x:Key="LineBrush" Color="#262629"/>
+    <SolidColorBrush x:Key="LineStrongBrush" Color="#3A3A3F"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#F4F4F6"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#8E8E93"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#FFB800"/>
+    <SolidColorBrush x:Key="AccentDimBrush" Color="#332700"/>
+    <SolidColorBrush x:Key="CyanBrush" Color="#00E5FF"/>
+    <SolidColorBrush x:Key="CyanDimBrush" Color="#00333D"/>
+    <SolidColorBrush x:Key="GreenBrush" Color="#00FF66"/>
+    <SolidColorBrush x:Key="GreenDimBrush" Color="#003314"/>
+    <SolidColorBrush x:Key="OrangeBrush" Color="#FF9500"/>
+    <SolidColorBrush x:Key="OrangeDimBrush" Color="#331F00"/>
+    <SolidColorBrush x:Key="YellowBrush" Color="#FFD60A"/>
+    <SolidColorBrush x:Key="YellowDimBrush" Color="#332B00"/>
+    <SolidColorBrush x:Key="PurpleBrush" Color="#BF5AF2"/>
+    <SolidColorBrush x:Key="RedBrush" Color="#FF2233"/>
+    <SolidColorBrush x:Key="RedDimBrush" Color="#380A0D"/>
     <SolidColorBrush x:Key="HeaderInkBrush" Color="#FFFFFF"/>
 
 </ResourceDictionary>
