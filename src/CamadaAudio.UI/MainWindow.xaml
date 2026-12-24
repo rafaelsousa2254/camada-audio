@@ -83,7 +83,18 @@
                             </Style>
                         </Button.Style>
                     </Button>
-                    <Button Style="{StaticResource NavButton}" Content="▤   Perfis" IsEnabled="False"/>
+                    <Button Content="▤   Perfis" Command="{Binding NavigateCommand}" CommandParameter="Perfis">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource NavButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPerfisView}" Value="True">
+                                        <Setter Property="Background" Value="#211A3A"/>
+                                        <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
 
                     <Border Background="{StaticResource LineBrush}" Height="1" Margin="12,16,12,14"/>
 
@@ -466,6 +477,10 @@
             <!-- ==================== VOZ E EFEITOS ==================== -->
             <views:EfeitosView Grid.Row="1" Margin="20,16,20,12"
                                Visibility="{Binding IsEfeitosView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+            <!-- ==================== PERFIS ==================== -->
+            <views:PerfisView Grid.Row="1" Margin="20,16,20,12"
+                              Visibility="{Binding IsPerfisView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
             <!-- ==================== BARRA DE STATUS ==================== -->
             <Border Grid.Row="2" Background="{StaticResource RailBrush}" BorderBrush="{StaticResource LineBrush}"

@@ -73,7 +73,7 @@ public sealed class SoundItemViewModel : INotifyPropertyChanged, IDisposable
         }
     }
     public float Volume { get => Entry.Volume; set { Entry.Volume = Math.Clamp(value, 0f, 1f); ScheduleSave(); _owner.Playback.UpdateSound(Entry); OnChanged(); } }
-    public string Hotkey { get => Entry.Hotkey ?? string.Empty; set { Entry.Hotkey = value; ScheduleSave(); OnChanged(); } }
+    public string Hotkey { get => Entry.Hotkey ?? string.Empty; set { Entry.Hotkey = value; ScheduleSave(); OnChanged(); _owner.RefreshHotkeys(); } }
     public bool IsPlaying => _owner.Playback.IsPlaying(Id);
     public void NotifyPlaying() => OnChanged(nameof(IsPlaying));
     public void FlushSave()

@@ -2,7 +2,7 @@
 
 Aplicativo desktop para Windows, com WPF/.NET 11 e NAudio 2.2.1 (MIT). O projeto permanece isolado nesta pasta.
 
-## Etapa atual: 6 de 8
+## Etapa atual: 7 de 8
 
 A captura do microfone alimenta dois barramentos WASAPI independentes:
 
@@ -30,6 +30,16 @@ A view **Voz e efeitos** aplica um pipeline em tempo real **somente na voz** (mi
 
 Os processadores são puros (float em buffer, sem dependência de WASAPI) e vivem em `CamadaAudio.Core/VoiceEffects.cs`, com 19 testes cobrindo ganhos, estabilidade e ordem da cadeia.
 
+### Perfis e atalhos globais
+
+A view **Perfis** guarda a configuração completa da mesa (entrada/saídas, volumes, mute, roteamento, áudio do sistema e todos os efeitos de voz) em um banco **SQLite** (`perfil.db` no `%LocalAppData%\CamadaAudio`). Dê um nome e clique em **Salvar**; **Carregar** restaura o perfil (exige o motor parado, pois troca dispositivos) e **Excluir** remove. Salvar funciona com o motor ligado e captura os valores ao vivo.
+
+O campo **Hotkey** da biblioteca registra atalhos globais (`RegisterHotKey` do Windows): digite algo como `Ctrl+Shift+F5`, `Alt+Z` ou `Ctrl+F1` e o som dispara de qualquer aplicativo com o Camada Audio em segundo plano. Regras:
+
+- É obrigatório pelo menos um modificador (`Ctrl`, `Alt`, `Shift` ou `Win`) — teclas simples não são capturadas.
+- Teclas aceitas: `A-Z`, `0-9` e `F1-F24`; o texto é interpretado a cada alteração no campo.
+- Se outro aplicativo já usar a mesma combinação, o registro falha e um aviso é exibido (o som continua tocando pela interface).
+
 ## Usar transmissão como microfone em apps
 
 Uma opção gratuita é o **VB-CABLE** da VB-Audio, distribuído como donationware. Baixe do [site oficial](https://vb-audio.com/Cable/), extraia o arquivo e execute o instalador como administrador; o fabricante pede reinicialização após instalar. O driver cria dois endpoints: `CABLE Input` (reprodução) e `CABLE Output` (gravação). Veja também a [documentação oficial](https://vb-audio.com/Voicemeeter/Voicemeeter_UserManual.pdf) para os nomes e o fluxo entre os dois endpoints.
@@ -49,6 +59,7 @@ VB-CABLE é um driver de terceiros. Sua instalação exige privilégio de admini
 - Erros de captura e saída são apresentados, mas a reconexão automática após desconexão ainda não existe.
 - O loopback captura o dispositivo de saída inteiro (não há filtro por processo) e é criado na inicialização do motor.
 - Mute/volume podem parar ou atenuar o sinal no barramento; gate, compressor, EQ e PAN existem na voz (view Voz e efeitos), mas ainda não há SOLO, efeitos por barramento nem por fonte do soundboard.
+- Atalhos globais dependem do `RegisterHotKey` (falham em combinações já usadas por outro app) e são digitados como texto, não por gravação de tecla.
 
 ## Plano técnico
 
@@ -58,7 +69,7 @@ VB-CABLE é um driver de terceiros. Sua instalação exige privilégio de admini
 4. Soundboard e reprodução simultânea com destinos e volumes por som (concluída).
 5. Captura do áudio do sistema via WASAPI loopback, sem dependência de API interna do Spotify (concluída; captura por processo específico não existe em API pública do Windows — ver seção acima).
 6. Pipeline de voz e processadores modulares (gate, compressor, EQ, PAN) — concluída; processadores puros no Core com testes, view "Voz e efeitos".
-7. Perfis e persistência SQLite; atalhos e demais recursos selecionados.
+7. Perfis e persistência SQLite; atalhos globais — concluída; banco `perfil.db` (Microsoft.Data.Sqlite), view Perfis e `RegisterHotKey` por som na biblioteca.
 8. Validação, otimização e empacotamento.
 
 ## Estrutura atual
@@ -69,6 +80,7 @@ src/
   CamadaAudio.UI/
     Audio/                Captura do microfone e reprodução da biblioteca
     Converters/           Conversores de binding WPF
+    Hotkeys/              Registro de atalhos globais (RegisterHotKey)
     Models/               Modelos de dispositivos de áudio
     ViewModels/           Estado e comandos da aplicação
     Views/                Telas WPF, incluindo a biblioteca
