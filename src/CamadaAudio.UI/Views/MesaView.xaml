@@ -387,7 +387,7 @@
         <ScrollViewer Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3"
                       HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False">
             <StackPanel Orientation="Horizontal">
-                <views:BusMasterCard Width="280" Title="Monitor" Subtitle="A1 · o que você escuta" Icon="◖"
+                <views:BusMasterCard Width="230" Title="Monitor" Subtitle="A1 · o que você escuta" Icon="◖"
                                      PanelBackground="{DynamicResource GreenDimBrush}" PanelBorder="{DynamicResource GreenBrush}"
                                      Accent="{DynamicResource GreenBrush}" MeterBackground="{DynamicResource GreenDimBrush}"
                                      Volume="{Binding MonitorVolume, Mode=TwoWay}"
@@ -398,8 +398,8 @@
                                      Muted="{Binding MonitorMuted, Mode=TwoWay}"
                                      Routed="{Binding MonitorRouted, Mode=TwoWay}"
                                      RouteEnabled="{Binding MonitorRouteEnabled}"
-                                     Margin="0,0,12,0"/>
-                <views:BusMasterCard Width="280" Title="Saída A2" Subtitle="A2 · o que você escuta" Icon="◈"
+                                     Margin="0,0,10,0"/>
+                <views:BusMasterCard Width="230" Title="Saída A2" Subtitle="A2 · o que você escuta" Icon="◈"
                                      PanelBackground="{DynamicResource OrangeDimBrush}" PanelBorder="{DynamicResource OrangeBrush}"
                                      Accent="{DynamicResource OrangeBrush}" MeterBackground="{DynamicResource OrangeDimBrush}"
                                      Volume="{Binding A2Volume, Mode=TwoWay}"
@@ -410,8 +410,8 @@
                                      Muted="{Binding A2Muted, Mode=TwoWay}"
                                      Routed="{Binding A2Routed, Mode=TwoWay}"
                                      RouteEnabled="{Binding A2RouteEnabled}"
-                                     Margin="0,0,12,0"/>
-                <views:BusMasterCard Width="280" Title="Saída A3" Subtitle="A3 · o que você escuta" Icon="◆"
+                                     Margin="0,0,10,0"/>
+                <views:BusMasterCard Width="230" Title="Saída A3" Subtitle="A3 · o que você escuta" Icon="◆"
                                      PanelBackground="{DynamicResource YellowDimBrush}" PanelBorder="{DynamicResource YellowBrush}"
                                      Accent="{DynamicResource YellowBrush}" MeterBackground="{DynamicResource YellowDimBrush}"
                                      Volume="{Binding A3Volume, Mode=TwoWay}"
@@ -422,8 +422,8 @@
                                      Muted="{Binding A3Muted, Mode=TwoWay}"
                                      Routed="{Binding A3Routed, Mode=TwoWay}"
                                      RouteEnabled="{Binding A3RouteEnabled}"
-                                     Margin="0,0,12,0"/>
-                <views:BusMasterCard Width="280" Title="Transmissão" Subtitle="B1 · o que os outros recebem" Icon="⌁"
+                                     Margin="0,0,10,0"/>
+                <views:BusMasterCard Width="230" Title="Transmissão" Subtitle="B1 · o que os outros recebem" Icon="⌁"
                                      PanelBackground="{DynamicResource CyanDimBrush}" PanelBorder="{DynamicResource CyanBrush}"
                                      Accent="{DynamicResource CyanBrush}" MeterBackground="{DynamicResource CyanDimBrush}"
                                      Volume="{Binding TransmissionVolume, Mode=TwoWay}"
@@ -434,8 +434,8 @@
                                      Muted="{Binding TransmissionMuted, Mode=TwoWay}"
                                      Routed="{Binding TransmissionRouted, Mode=TwoWay}"
                                      RouteEnabled="{Binding TransmissionRouteEnabled}"
-                                     Margin="0,0,12,0"/>
-                <views:BusMasterCard Width="280" Title="Virtual B2" Subtitle="B2 · o que os outros recebem" Icon="⌁"
+                                     Margin="0,0,10,0"/>
+                <views:BusMasterCard Width="230" Title="Virtual B2" Subtitle="B2 · o que os outros recebem" Icon="⌁"
                                      PanelBackground="{DynamicResource AccentDimBrush}" PanelBorder="{DynamicResource AccentBrush}"
                                      Accent="{DynamicResource AccentBrush}" MeterBackground="{DynamicResource AccentDimBrush}"
                                      Volume="{Binding B2Volume, Mode=TwoWay}"
@@ -445,7 +445,8 @@
                                      DevicesEnabled="{Binding DeviceSelectionEnabled}"
                                      Muted="{Binding B2Muted, Mode=TwoWay}"
                                      Routed="{Binding B2Routed, Mode=TwoWay}"
-                                     RouteEnabled="{Binding B2RouteEnabled}"/>
+                                     RouteEnabled="{Binding B2RouteEnabled}"
+                                     Margin="0,0,10,0"/>
             </StackPanel>
         </ScrollViewer>
 
