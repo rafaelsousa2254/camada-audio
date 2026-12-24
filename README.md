@@ -2,7 +2,7 @@
 
 Aplicativo desktop para Windows, com WPF/.NET 11 e NAudio 2.2.1 (MIT). O projeto permanece isolado nesta pasta.
 
-## Etapa atual: 7 de 8
+## Etapa atual: 8 de 8 (plano concluído)
 
 A captura do microfone alimenta dois barramentos WASAPI independentes:
 
@@ -60,6 +60,7 @@ VB-CABLE é um driver de terceiros. Sua instalação exige privilégio de admini
 - O loopback captura o dispositivo de saída inteiro (não há filtro por processo) e é criado na inicialização do motor.
 - Mute/volume podem parar ou atenuar o sinal no barramento; gate, compressor, EQ e PAN existem na voz (view Voz e efeitos), mas ainda não há SOLO, efeitos por barramento nem por fonte do soundboard.
 - Atalhos globais dependem do `RegisterHotKey` (falham em combinações já usadas por outro app) e são digitados como texto, não por gravação de tecla.
+- Executável e instalador **não são assinados com certificado**: o SmartScreen pode mostrar "Aplicativo não reconhecido" na primeira execução (escolha "Mais informações → Executar mesmo assim"). A assinatura fica para publicação oficial.
 
 ## Plano técnico
 
@@ -70,7 +71,7 @@ VB-CABLE é um driver de terceiros. Sua instalação exige privilégio de admini
 5. Captura do áudio do sistema via WASAPI loopback, sem dependência de API interna do Spotify (concluída; captura por processo específico não existe em API pública do Windows — ver seção acima).
 6. Pipeline de voz e processadores modulares (gate, compressor, EQ, PAN) — concluída; processadores puros no Core com testes, view "Voz e efeitos".
 7. Perfis e persistência SQLite; atalhos globais — concluída; banco `perfil.db` (Microsoft.Data.Sqlite), view Perfis e `RegisterHotKey` por som na biblioteca.
-8. Validação, otimização e empacotamento.
+8. Validação, otimização e empacotamento — concluída; gate final (build 0/0 + 84/84 testes + smoke), versão 1.0.0 no assembly, script `scripts/package.ps1` (zip da release) e instalador Inno Setup em `installer/CamadaAudio.iss`.
 
 ## Estrutura atual
 
@@ -102,3 +103,9 @@ O motor de captura e roteamento está em `CamadaAudio.UI/Audio` neste estágio. 
 No Windows com .NET 11 SDK: `dotnet build src/CamadaAudio.UI/CamadaAudio.UI.csproj`.
 
 Para gerar um executável auto-contido, execute `powershell -ExecutionPolicy Bypass -File .\build-exe.ps1`. O script publica em `dist/` e copia o aplicativo como `CamadaAudio.exe` para a raiz do projeto. O executável é ignorado pelo Git por exceder o limite de tamanho de arquivo do GitHub; gere-o localmente em cada máquina.
+
+## Empacotamento
+
+- **Release validada (zip)**: `powershell -ExecutionPolicy Bypass -File .\scripts\package.ps1` — roda o gate (build + testes), publica o exe em `dist/` e gera `dist/CamadaAudio-<versão>-win-x64.zip` contendo `CamadaAudio.exe` e este README. Use `-SkipTests` apenas para reempacotar sem revalidar.
+- **Instalador**: com o [Inno Setup 6](https://jrsoftware.org/) instalado, `.\scripts\package.ps1 -Installer` também compila `installer/CamadaAudio.iss` → `dist/CamadaAudio-Setup-1.0.0.exe` (instala em `Program Files`, opção de ícone na área de trabalho, execução pós-instalação). O instalador exige administrador; na desinstalação ele **não** remove `%LocalAppData%\CamadaAudio` (perfis e biblioteca ficam).
+- **Validação**: o gate de cada etapa é `dotnet build CamadaAudio.slnx` (0 erros/0 avisos) + `dotnet test` + smoke (abrir o exe ~5 s sem crash).
