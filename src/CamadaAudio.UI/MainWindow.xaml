@@ -265,21 +265,22 @@
                 </Grid>
             </Border>
 
-            <!-- ==================== MESA (console de canais) ==================== -->
-            <views:MesaView Grid.Row="1" Margin="16,14,16,12"
-                            Visibility="{Binding IsMesaView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-            
-<!-- ==================== BIBLIOTECA ==================== -->
-            <views:BibliotecaView Grid.Row="1" Margin="20,16,20,12"
-                                  Visibility="{Binding IsBibliotecaView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+            <!-- ==================== CONTEÚDO RESPONSIVO (Escalonamento Proporcional) ==================== -->
+            <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly" Margin="12,10,12,10" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                <Grid Width="1520" Height="860">
+                    <!-- ==================== MESA (console de canais) ==================== -->
+                    <views:MesaView Visibility="{Binding IsMesaView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                    
+                    <!-- ==================== BIBLIOTECA ==================== -->
+                    <views:BibliotecaView Visibility="{Binding IsBibliotecaView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
-            <!-- ==================== VOZ E EFEITOS ==================== -->
-            <views:EfeitosView Grid.Row="1" Margin="20,16,20,12"
-                               Visibility="{Binding IsEfeitosView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                    <!-- ==================== VOZ E EFEITOS ==================== -->
+                    <views:EfeitosView Visibility="{Binding IsEfeitosView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
-            <!-- ==================== PERFIS ==================== -->
-            <views:PerfisView Grid.Row="1" Margin="20,16,20,12"
-                              Visibility="{Binding IsPerfisView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                    <!-- ==================== PERFIS ==================== -->
+                    <views:PerfisView Visibility="{Binding IsPerfisView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                </Grid>
+            </Viewbox>
 
             <!-- ==================== BARRA DE STATUS ==================== -->
             <Border Grid.Row="2" Background="{DynamicResource RailBrush}" BorderBrush="{DynamicResource LineBrush}"
