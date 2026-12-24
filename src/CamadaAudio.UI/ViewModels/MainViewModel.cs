@@ -88,6 +88,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             OnChanged();
             OnChanged(nameof(IsMesaView));
             OnChanged(nameof(IsBibliotecaView));
+            OnChanged(nameof(IsEfeitosView));
             OnChanged(nameof(ViewTitle));
             OnChanged(nameof(ViewSubtitle));
             OnChanged(nameof(ViewDescription));
@@ -95,10 +96,17 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     }
     public bool IsMesaView => CurrentView == "Mesa";
     public bool IsBibliotecaView => CurrentView == "Biblioteca";
-    public string ViewTitle => IsBibliotecaView ? "BIBLIOTECA · SOUNDBOARD" : "MESA DE SOM · CONSOLE";
-    public string ViewSubtitle => IsBibliotecaView ? "Organize, roteie e dispare seus áudios." : "Do microfone até a transmissão, em tempo real.";
+    public bool IsEfeitosView => CurrentView == "Efeitos";
+    public string ViewTitle => IsBibliotecaView ? "BIBLIOTECA · SOUNDBOARD"
+        : IsEfeitosView ? "VOZ E EFEITOS · PIPELINE"
+        : "MESA DE SOM · CONSOLE";
+    public string ViewSubtitle => IsBibliotecaView ? "Organize, roteie e dispare seus áudios."
+        : IsEfeitosView ? "Gate, compressor, EQ e PAN no microfone."
+        : "Do microfone até a transmissão, em tempo real.";
     public string ViewDescription => IsBibliotecaView
         ? "Importe arquivos e defina destinos, volume e loop por som."
+        : IsEfeitosView
+        ? "Processamento em tempo real aplicado só na voz, antes dos barramentos Monitor e Transmissão."
         : "Monitor e Transmissão operam com volume, mute e medidor independentes.";
     public string ImportCategory { get => _importCategory; set { _importCategory = value; OnChanged(); } }
     public string? MonitorOutputId => SelectedMonitorOutput?.Id;
@@ -118,6 +126,17 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         get => _engine.SystemGain;
         set { _engine.SystemGain = (float)value; OnChanged(); }
     }
+    public bool GateEnabled { get => _engine.Pipeline.GateEnabled; set { _engine.Pipeline.GateEnabled = value; OnChanged(); } }
+    public double GateThresholdDb { get => _engine.Pipeline.Gate.ThresholdDb; set { _engine.Pipeline.Gate.ThresholdDb = (float)value; OnChanged(); } }
+    public bool CompressorEnabled { get => _engine.Pipeline.CompressorEnabled; set { _engine.Pipeline.CompressorEnabled = value; OnChanged(); } }
+    public double CompressorThresholdDb { get => _engine.Pipeline.Compressor.ThresholdDb; set { _engine.Pipeline.Compressor.ThresholdDb = (float)value; OnChanged(); } }
+    public double CompressorRatio { get => _engine.Pipeline.Compressor.Ratio; set { _engine.Pipeline.Compressor.Ratio = (float)value; OnChanged(); } }
+    public bool EqEnabled { get => _engine.Pipeline.EqEnabled; set { _engine.Pipeline.EqEnabled = value; OnChanged(); } }
+    public double EqLowGainDb { get => _engine.Pipeline.Eq.LowGainDb; set { _engine.Pipeline.Eq.LowGainDb = (float)value; OnChanged(); } }
+    public double EqMidGainDb { get => _engine.Pipeline.Eq.MidGainDb; set { _engine.Pipeline.Eq.MidGainDb = (float)value; OnChanged(); } }
+    public double EqHighGainDb { get => _engine.Pipeline.Eq.HighGainDb; set { _engine.Pipeline.Eq.HighGainDb = (float)value; OnChanged(); } }
+    public bool PanEnabled { get => _engine.Pipeline.PanEnabled; set { _engine.Pipeline.PanEnabled = value; OnChanged(); } }
+    public double Pan { get => _engine.Pipeline.Pan; set { _engine.Pipeline.Pan = (float)value; OnChanged(); } }
     public string? ToastMessage
     {
         get => _toastMessage;

@@ -2,7 +2,7 @@
 
 Aplicativo desktop para Windows, com WPF/.NET 11 e NAudio 2.2.1 (MIT). O projeto permanece isolado nesta pasta.
 
-## Etapa atual: 5 de 8
+## Etapa atual: 6 de 8
 
 A captura do microfone alimenta dois barramentos WASAPI independentes:
 
@@ -17,7 +17,18 @@ Além do microfone, o motor pode capturar **o que toca no PC** via WASAPI loopba
 
 O Windows não expõe API pública para capturar áudio de um processo específico (ex.: só o Spotify); o loopback captura **todo** o áudio reproduzido no dispositivo de saída escolhido. Apps que usam áudio exclusivo não aparecem no loopback. O dispositivo de loopback precisa existir ao iniciar o motor — a troca de dispositivos continua exigindo parar o motor.
 
-O processamento do mix (ganho de entrada, ganho do sistema, soma mic+loopback) usa buffers float32; o medidor mede o pico do mix resultante após os controles do barramento. Não há mixer de vários canais com PAN, efeitos ou roteamento por fonte além do microfone e do loopback nesta etapa.
+O processamento do mix (ganho de entrada, ganho do sistema, soma mic+loopback) usa buffers float32; o medidor mede o pico do mix resultante após os controles do barramento. Não há mixer de vários canais com efeitos por fonte além do microfone e do loopback nesta etapa.
+
+### Voz e efeitos (pipeline modular)
+
+A view **Voz e efeitos** aplica um pipeline em tempo real **somente na voz** (microfone), antes da soma com o loopback e do envio aos barramentos. A ordem é: **Noise Gate → Compressor → EQ (graves/medios/agudos) → PAN**. Todos os módulos podem ser ligados/desligados individualmente e os parâmetros são aplicados ao vivo enquanto o motor roda.
+
+- **Gate**: limiar de -80 a 0 dB com histerese e suavização de ataque/release (reduz ruído de fundo quando você não fala).
+- **Compressor**: limiar de -60 a 0 dB e taxa de 1:1 a 12:1 com ataque/release (controla picos da voz).
+- **EQ**: três bands — shelf de graves (120 Hz), peaking de médios (1 kHz) e shelf de agudos (8 kHz), -12 a +12 dB cada (implementação Biquad RBJ no Core, testada).
+- **Pan**: posição constante-potência no estéreo (-1 esquerda a +1 direita); em fonte mono não altera nada.
+
+Os processadores são puros (float em buffer, sem dependência de WASAPI) e vivem em `CamadaAudio.Core/VoiceEffects.cs`, com 19 testes cobrindo ganhos, estabilidade e ordem da cadeia.
 
 ## Usar transmissão como microfone em apps
 
@@ -37,7 +48,7 @@ VB-CABLE é um driver de terceiros. Sua instalação exige privilégio de admini
 - O ganho de entrada, o ganho do sistema e o medidor são calculados para PCM 16-bit e IEEE float 32-bit. Outros formatos passam pelo caminho de áudio sem ganho digital adicional ou leitura de pico.
 - Erros de captura e saída são apresentados, mas a reconexão automática após desconexão ainda não existe.
 - O loopback captura o dispositivo de saída inteiro (não há filtro por processo) e é criado na inicialização do motor.
-- Mute/volume podem parar ou atenuar o sinal no barramento, mas não existem controles de PAN, SOLO, gate, compressor ou canais múltiplos ainda.
+- Mute/volume podem parar ou atenuar o sinal no barramento; gate, compressor, EQ e PAN existem na voz (view Voz e efeitos), mas ainda não há SOLO, efeitos por barramento nem por fonte do soundboard.
 
 ## Plano técnico
 
@@ -46,7 +57,7 @@ VB-CABLE é um driver de terceiros. Sua instalação exige privilégio de admini
 3. Barramentos Monitor e Transmissão com volumes, mute, medidores, saídas e roteamento independentes (concluída).
 4. Soundboard e reprodução simultânea com destinos e volumes por som (concluída).
 5. Captura do áudio do sistema via WASAPI loopback, sem dependência de API interna do Spotify (concluída; captura por processo específico não existe em API pública do Windows — ver seção acima).
-6. Pipeline de voz e processadores modulares, avaliando bibliotecas gratuitas compatíveis.
+6. Pipeline de voz e processadores modulares (gate, compressor, EQ, PAN) — concluída; processadores puros no Core com testes, view "Voz e efeitos".
 7. Perfis e persistência SQLite; atalhos e demais recursos selecionados.
 8. Validação, otimização e empacotamento.
 

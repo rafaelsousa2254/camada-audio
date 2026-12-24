@@ -43,6 +43,7 @@ public sealed class MicrophoneAudioEngine : IDisposable
     public bool IsRunning { get; private set; }
     public float InputGainDb { get => _inputGainDb; set => _inputGainDb = Math.Clamp(value, -36f, 12f); }
     public float SystemGain { get => _systemGain; set => _systemGain = Math.Clamp(value, 0f, 1f); }
+    public VoicePipeline Pipeline { get; } = new();
 
     public MicrophoneAudioEngine(BusMixer mixer)
     {
@@ -88,7 +89,10 @@ public sealed class MicrophoneAudioEngine : IDisposable
                 DiscardOnBufferOverflow = true,
                 ReadFully = true
             };
-            var sources = new List<ISampleProvider> { micFeed.ToSampleProvider() };
+            var sources = new List<ISampleProvider>
+            {
+                new ProcessingSampleProvider(micFeed.ToSampleProvider(), Pipeline)
+            };
 
             WasapiLoopbackCapture? loopback = null;
             MMDevice? loopbackDevice = null;

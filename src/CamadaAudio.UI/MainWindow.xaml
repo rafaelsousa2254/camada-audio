@@ -71,7 +71,18 @@
                             </Style>
                         </Button.Style>
                     </Button>
-                    <Button Style="{StaticResource NavButton}" Content="✦   Voz e efeitos" IsEnabled="False"/>
+                    <Button Content="✦   Voz e efeitos" Command="{Binding NavigateCommand}" CommandParameter="Efeitos">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource NavButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsEfeitosView}" Value="True">
+                                        <Setter Property="Background" Value="#211A3A"/>
+                                        <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
                     <Button Style="{StaticResource NavButton}" Content="▤   Perfis" IsEnabled="False"/>
 
                     <Border Background="{StaticResource LineBrush}" Height="1" Margin="12,16,12,14"/>
@@ -380,58 +391,23 @@
 
                 <!-- Monitor e transmissão aparecem como masters independentes. -->
                 <StackPanel Grid.Row="0" Grid.Column="2">
-                    <Border Background="#10271F" BorderBrush="#1D5A40" BorderThickness="1" CornerRadius="10" Padding="15" Margin="0,0,0,10">
-                        <Grid>
-                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                            <Grid>
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="◖" FontSize="23" Foreground="{StaticResource GreenBrush}" VerticalAlignment="Center"/>
-                                    <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Monitor" FontSize="16" FontWeight="Bold" Foreground="{StaticResource GreenBrush}"/>
-                                        <TextBlock Text="O que você escuta" FontSize="10" Foreground="#A4D7BB"/>
-                                    </StackPanel>
-                                </StackPanel>
-                                <TextBlock Text="{Binding MonitorVolume, StringFormat={}{0:P0}}" FontSize="20" FontWeight="Bold"
-                                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                            </Grid>
-                            <ComboBox Grid.Row="1" ItemsSource="{Binding Outputs}" SelectedItem="{Binding SelectedMonitorOutput}"
-                                      IsEnabled="{Binding DeviceSelectionEnabled}" Margin="0,14,0,10">
-                                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/></DataTemplate></ComboBox.ItemTemplate>
-                            </ComboBox>
-                            <Slider Grid.Row="2" Minimum="0" Maximum="1" Value="{Binding MonitorVolume, UpdateSourceTrigger=PropertyChanged}"
-                                    Tag="{StaticResource GreenBrush}"/>
-                            <Grid Grid.Row="3" Margin="0,10,0,0">
-                                <ProgressBar Height="7" Minimum="0" Maximum="100" Value="{Binding MonitorLevel, Mode=OneWay}"
-                                             Foreground="{StaticResource GreenBrush}" Background="#20382E"/>
-                            </Grid>
-                        </Grid>
-                    </Border>
-                    <Border Background="#102033" BorderBrush="#1D4B73" BorderThickness="1" CornerRadius="10" Padding="15">
-                        <Grid>
-                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                            <Grid>
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="⌁" FontSize="23" Foreground="{StaticResource CyanBrush}" VerticalAlignment="Center"/>
-                                    <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Transmissão" FontSize="16" FontWeight="Bold" Foreground="{StaticResource CyanBrush}"/>
-                                        <TextBlock Text="O que os outros recebem" FontSize="10" Foreground="#A8C8E2"/>
-                                    </StackPanel>
-                                </StackPanel>
-                                <TextBlock Text="{Binding TransmissionVolume, StringFormat={}{0:P0}}" FontSize="20" FontWeight="Bold"
-                                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                            </Grid>
-                            <ComboBox Grid.Row="1" ItemsSource="{Binding Outputs}" SelectedItem="{Binding SelectedTransmissionOutput}"
-                                      IsEnabled="{Binding DeviceSelectionEnabled}" Margin="0,14,0,10">
-                                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/></DataTemplate></ComboBox.ItemTemplate>
-                            </ComboBox>
-                            <Slider Grid.Row="2" Minimum="0" Maximum="1" Value="{Binding TransmissionVolume, UpdateSourceTrigger=PropertyChanged}"
-                                    Tag="{StaticResource CyanBrush}"/>
-                            <Grid Grid.Row="3" Margin="0,10,0,0">
-                                <ProgressBar Height="7" Minimum="0" Maximum="100" Value="{Binding TransmissionLevel, Mode=OneWay}"
-                                             Foreground="{StaticResource CyanBrush}" Background="#1A3046"/>
-                            </Grid>
-                        </Grid>
-                    </Border>
+                    <views:BusMasterCard Title="Monitor" Subtitle="O que você escuta" Icon="◖"
+                                         PanelBackground="#10271F" PanelBorder="#1D5A40"
+                                         Accent="{StaticResource GreenBrush}" MeterBackground="#20382E"
+                                         Volume="{Binding MonitorVolume, Mode=TwoWay}"
+                                         Level="{Binding MonitorLevel, Mode=OneWay}"
+                                         Outputs="{Binding Outputs}"
+                                         SelectedOutput="{Binding SelectedMonitorOutput, Mode=TwoWay}"
+                                         DevicesEnabled="{Binding DeviceSelectionEnabled}"
+                                         Margin="0,0,0,10"/>
+                    <views:BusMasterCard Title="Transmissão" Subtitle="O que os outros recebem" Icon="⌁"
+                                         PanelBackground="#102033" PanelBorder="#1D4B73"
+                                         Accent="{StaticResource CyanBrush}" MeterBackground="#1A3046"
+                                         Volume="{Binding TransmissionVolume, Mode=TwoWay}"
+                                         Level="{Binding TransmissionLevel, Mode=OneWay}"
+                                         Outputs="{Binding Outputs}"
+                                         SelectedOutput="{Binding SelectedTransmissionOutput, Mode=TwoWay}"
+                                         DevicesEnabled="{Binding DeviceSelectionEnabled}"/>
                 </StackPanel>
 
                 <!-- Ações, biblioteca e estado substituem os painéis decorativos ainda sem motor. -->
@@ -486,6 +462,10 @@
             <!-- ==================== BIBLIOTECA ==================== -->
             <views:BibliotecaView Grid.Row="1" Margin="20,16,20,12"
                                   Visibility="{Binding IsBibliotecaView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+            <!-- ==================== VOZ E EFEITOS ==================== -->
+            <views:EfeitosView Grid.Row="1" Margin="20,16,20,12"
+                               Visibility="{Binding IsEfeitosView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
             <!-- ==================== BARRA DE STATUS ==================== -->
             <Border Grid.Row="2" Background="{StaticResource RailBrush}" BorderBrush="{StaticResource LineBrush}"
