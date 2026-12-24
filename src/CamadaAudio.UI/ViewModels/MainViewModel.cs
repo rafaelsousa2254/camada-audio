@@ -14,7 +14,8 @@ namespace CamadaAudio.UI.ViewModels;
 
 public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 {
-    private readonly MicrophoneAudioEngine _engine = new();
+    private readonly BusMixer _mixer;
+    private readonly MicrophoneAudioEngine _engine;
     private AudioDevice? _selectedInput;
     private AudioDevice? _selectedMonitorOutput;
     private AudioDevice? _selectedTransmissionOutput;
@@ -23,12 +24,6 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private double _monitorLevel;
     private double _transmissionLevel;
     private double _inputGain;
-    private double _monitorVolume = 0.8;
-    private double _transmissionVolume = 1.0;
-    private bool _monitorRouted = true;
-    private bool _transmissionRouted;
-    private bool _monitorMuted;
-    private bool _transmissionMuted;
     private bool _busy;
     private string? _toastMessage;
     private string _currentView = "Mesa";
@@ -41,9 +36,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         var libraryRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CamadaAudio", "Biblioteca");
         Library = new SoundLibraryService(libraryRoot);
-        Playback = new SoundPlaybackService();
-        Playback.ConfigureBus(AudioBusId.Monitor, (float)MonitorVolume, MonitorMuted);
-        Playback.ConfigureBus(AudioBusId.Transmission, (float)TransmissionVolume, TransmissionMuted);
+        _mixer = new BusMixer();
+        _mixer.Monitor.Volume = 0.8f;
+        _mixer.Monitor.Routed = true;
+        _engine = new MicrophoneAudioEngine(_mixer);
+        Playback = new SoundPlaybackService(_mixer);
         RefreshCommand = new RelayCommand(async _ => await RefreshAsync(), _ => !Busy && !IsRunning);
         StartCommand = new RelayCommand(_ => Start(), CanStart);
         StopCommand = new RelayCommand(_ => Stop(), _ => IsRunning);
@@ -128,12 +125,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public double MonitorLevel { get => _monitorLevel; private set { _monitorLevel = value; OnChanged(); } }
     public double TransmissionLevel { get => _transmissionLevel; private set { _transmissionLevel = value; OnChanged(); } }
     public double InputGain { get => _inputGain; set { _inputGain = value; _engine.InputGainDb = (float)value; OnChanged(); } }
-    public double MonitorVolume { get => _monitorVolume; set { _monitorVolume = value; _engine.ConfigureBus(AudioBusId.Monitor, volume: (float)value); Playback.ConfigureBus(AudioBusId.Monitor, (float)value, MonitorMuted); OnChanged(); } }
-    public double TransmissionVolume { get => _transmissionVolume; set { _transmissionVolume = value; _engine.ConfigureBus(AudioBusId.Transmission, volume: (float)value); Playback.ConfigureBus(AudioBusId.Transmission, (float)value, TransmissionMuted); OnChanged(); } }
-    public bool MonitorRouted { get => _monitorRouted; set { _monitorRouted = value; _engine.ConfigureBus(AudioBusId.Monitor, routed: value); OnChanged(); UpdateCommands(); } }
-    public bool TransmissionRouted { get => _transmissionRouted; set { _transmissionRouted = value; _engine.ConfigureBus(AudioBusId.Transmission, routed: value); OnChanged(); UpdateCommands(); } }
-    public bool MonitorMuted { get => _monitorMuted; set { _monitorMuted = value; _engine.ConfigureBus(AudioBusId.Monitor, muted: value); Playback.ConfigureBus(AudioBusId.Monitor, (float)MonitorVolume, value); OnChanged(); } }
-    public bool TransmissionMuted { get => _transmissionMuted; set { _transmissionMuted = value; _engine.ConfigureBus(AudioBusId.Transmission, muted: value); Playback.ConfigureBus(AudioBusId.Transmission, (float)TransmissionVolume, value); OnChanged(); } }
+    public double MonitorVolume { get => _mixer.Monitor.Volume; set { _mixer.Monitor.Volume = (float)value; OnChanged(); } }
+    public double TransmissionVolume { get => _mixer.Transmission.Volume; set { _mixer.Transmission.Volume = (float)value; OnChanged(); } }
+    public bool MonitorRouted { get => _mixer.Monitor.Routed; set { _mixer.Monitor.Routed = value; OnChanged(); UpdateCommands(); } }
+    public bool TransmissionRouted { get => _mixer.Transmission.Routed; set { _mixer.Transmission.Routed = value; OnChanged(); UpdateCommands(); } }
+    public bool MonitorMuted { get => _mixer.Monitor.Muted; set { _mixer.Monitor.Muted = value; OnChanged(); } }
+    public bool TransmissionMuted { get => _mixer.Transmission.Muted; set { _mixer.Transmission.Muted = value; OnChanged(); } }
     public bool Busy { get => _busy; private set { _busy = value; OnChanged(); UpdateCommands(); } }
     public bool IsRunning => _engine.IsRunning;
     public bool DeviceSelectionEnabled => !IsRunning;
@@ -183,10 +180,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         try
         {
             _engine.InputGainDb = (float)InputGain;
-            _engine.Start(SelectedInput.Id, SelectedMonitorOutput?.Id, SelectedTransmissionOutput?.Id,
-                MonitorRouted, TransmissionRouted, (float)MonitorVolume, (float)TransmissionVolume);
-            _engine.ConfigureBus(AudioBusId.Monitor, muted: MonitorMuted);
-            _engine.ConfigureBus(AudioBusId.Transmission, muted: TransmissionMuted);
+            _engine.Start(SelectedInput.Id, SelectedMonitorOutput?.Id, SelectedTransmissionOutput?.Id);
             MonitorLevel = TransmissionLevel = 0;
             Status = "Roteamento ativo";
             StatusDetail = $"Microfone: {SelectedInput.Name}. Cada barramento possui saída e controles independentes.";

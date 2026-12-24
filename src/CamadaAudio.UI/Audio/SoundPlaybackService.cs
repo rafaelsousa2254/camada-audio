@@ -140,10 +140,14 @@ public sealed class SoundPlaybackService : IDisposable
 {
     private sealed record ActiveSound(Guid SoundId, List<SoundPlaybackChannel> Channels);
     private readonly List<ActiveSound> _active = [];
-    private float _monitorVolume = 1f;
-    private float _transmissionVolume = 1f;
-    private bool _monitorMuted;
-    private bool _transmissionMuted;
+    private readonly BusMixer _mixer;
+
+    public SoundPlaybackService(BusMixer mixer)
+    {
+        _mixer = mixer;
+        mixer.Monitor.Changed += OnMixChanged;
+        mixer.Transmission.Changed += OnMixChanged;
+    }
 
     public bool IsPlaying(Guid id) => _active.Any(x => x.SoundId == id && x.Channels.Any(c => c.IsPlaying));
 
@@ -161,13 +165,13 @@ public sealed class SoundPlaybackService : IDisposable
     }
 
 
-    public void ConfigureBus(AudioBusId bus, float volume, bool muted)
+    private void OnMixChanged(object? sender, EventArgs e)
     {
-        if (bus == AudioBusId.Monitor) { _monitorVolume = Math.Clamp(volume, 0f, 1f); _monitorMuted = muted; }
-        else { _transmissionVolume = Math.Clamp(volume, 0f, 1f); _transmissionMuted = muted; }
+        var bus = ReferenceEquals(sender, _mixer.Monitor) ? AudioBusId.Monitor : AudioBusId.Transmission;
+        var mix = _mixer.Get(bus);
         foreach (var item in _active)
             foreach (var channel in item.Channels)
-                if (channel.Bus == bus) channel.Update(busVolume: volume, busMuted: muted);
+                if (channel.Bus == bus) channel.Update(busVolume: mix.Volume, busMuted: mix.Muted);
     }
 
     public void Play(SoundEntry sound, string? monitorOutput, string? transmissionOutput)
@@ -180,14 +184,16 @@ public sealed class SoundPlaybackService : IDisposable
             if (sound.RouteMonitor)
             {
                 if (string.IsNullOrWhiteSpace(monitorOutput)) throw new InvalidOperationException("Selecione uma saída para Monitor.");
+                var mix = _mixer.Monitor;
                 channels.Add(new SoundPlaybackChannel(sound.FilePath, monitorOutput, AudioBusId.Monitor,
-                    sound.Volume, sound.Loop, _monitorVolume, _monitorMuted));
+                    sound.Volume, sound.Loop, mix.Volume, mix.Muted));
             }
             if (sound.RouteTransmission)
             {
                 if (string.IsNullOrWhiteSpace(transmissionOutput)) throw new InvalidOperationException("Selecione uma saída para Transmissão.");
+                var mix = _mixer.Transmission;
                 channels.Add(new SoundPlaybackChannel(sound.FilePath, transmissionOutput, AudioBusId.Transmission,
-                    sound.Volume, sound.Loop, _transmissionVolume, _transmissionMuted));
+                    sound.Volume, sound.Loop, mix.Volume, mix.Muted));
             }
             _active.Add(new ActiveSound(sound.Id, channels));
         }
@@ -221,5 +227,10 @@ public sealed class SoundPlaybackService : IDisposable
         }
     }
 
-    public void Dispose() => StopAll();
+    public void Dispose()
+    {
+        _mixer.Monitor.Changed -= OnMixChanged;
+        _mixer.Transmission.Changed -= OnMixChanged;
+        StopAll();
+    }
 }

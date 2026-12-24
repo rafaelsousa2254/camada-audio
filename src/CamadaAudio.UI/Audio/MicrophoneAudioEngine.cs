@@ -5,27 +5,28 @@ using CamadaAudio.Core;
 
 namespace CamadaAudio.UI.Audio;
 
-public enum AudioBusId { Monitor, Transmission }
 public sealed record BusLevelEventArgs(AudioBusId Bus, float Level);
 
-/// <summary>One microphone capture fan-outs into independent WASAPI bus outputs.</summary>
+/// <summary>One microphone capture fans-out into independent WASAPI bus outputs.
+/// Mix state lives in the shared <see cref="BusMixer"/>; this class only applies it.</summary>
 public sealed class MicrophoneAudioEngine : IDisposable
 {
-    private sealed class BusState(AudioBusId id)
+    private sealed class BusState(AudioBusId id, BusMixControl mix)
     {
         public AudioBusId Id { get; } = id;
         public MMDevice? Device;
         public WasapiOut? Output;
         public BufferedWaveProvider? Buffer;
         public SampleChannel? Samples;
-        public BusMixControl Mix { get; } = new();
+        public BusMixControl Mix { get; } = mix;
     }
 
     private readonly object _gate = new();
+    private readonly BusMixer _mixer;
     private WasapiCapture? _capture;
     private MMDevice? _captureDevice;
-    private BusState _monitor = new(AudioBusId.Monitor);
-    private BusState _transmission = new(AudioBusId.Transmission);
+    private BusState _monitor;
+    private BusState _transmission;
     private bool _disposed;
     private float _inputGainDb;
 
@@ -34,6 +35,15 @@ public sealed class MicrophoneAudioEngine : IDisposable
     public bool IsRunning { get; private set; }
     public float InputGainDb { get => _inputGainDb; set => _inputGainDb = Math.Clamp(value, -36f, 12f); }
 
+    public MicrophoneAudioEngine(BusMixer mixer)
+    {
+        _mixer = mixer;
+        _monitor = new BusState(AudioBusId.Monitor, mixer.Monitor);
+        _transmission = new BusState(AudioBusId.Transmission, mixer.Transmission);
+        mixer.Monitor.Changed += OnMixChanged;
+        mixer.Transmission.Changed += OnMixChanged;
+    }
+
     public static IReadOnlyList<Models.AudioDevice> Enumerate(DataFlow flow)
     {
         using var enumerator = new MMDeviceEnumerator();
@@ -41,18 +51,17 @@ public sealed class MicrophoneAudioEngine : IDisposable
             .Select(device => new Models.AudioDevice(device.ID, device.FriendlyName)).ToArray();
     }
 
-    public void Start(string captureId, string? monitorOutputId, string? transmissionOutputId,
-        bool monitorRouted, bool transmissionRouted, float monitorVolume, float transmissionVolume)
+    public void Start(string captureId, string? monitorOutputId, string? transmissionOutputId)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         Stop();
         if (string.IsNullOrWhiteSpace(monitorOutputId) && string.IsNullOrWhiteSpace(transmissionOutputId))
             throw new InvalidOperationException("Selecione pelo menos uma saída de barramento.");
-        if (monitorRouted && string.IsNullOrWhiteSpace(monitorOutputId))
+        if (_mixer.Monitor.Routed && string.IsNullOrWhiteSpace(monitorOutputId))
             throw new InvalidOperationException("O barramento Monitor está roteado, mas não tem saída selecionada.");
-        if (transmissionRouted && string.IsNullOrWhiteSpace(transmissionOutputId))
+        if (_mixer.Transmission.Routed && string.IsNullOrWhiteSpace(transmissionOutputId))
             throw new InvalidOperationException("O barramento Transmissão está roteado, mas não tem saída selecionada.");
-        if (!monitorRouted && !transmissionRouted)
+        if (!_mixer.Monitor.Routed && !_mixer.Transmission.Routed)
             throw new InvalidOperationException("Roteie o microfone para pelo menos um barramento.");
 
         using var enumerator = new MMDeviceEnumerator();
@@ -62,11 +71,9 @@ public sealed class MicrophoneAudioEngine : IDisposable
         {
             var capture = new WasapiCapture(captureDevice, true, 60);
             lock (_gate) _capture = capture;
-            var monitor = CreateBus(enumerator, AudioBusId.Monitor, monitorOutputId, capture.WaveFormat,
-                monitorRouted, monitorVolume);
+            var monitor = CreateBus(enumerator, AudioBusId.Monitor, monitorOutputId, capture.WaveFormat);
             lock (_gate) _monitor = monitor;
-            var transmission = CreateBus(enumerator, AudioBusId.Transmission, transmissionOutputId, capture.WaveFormat,
-                transmissionRouted, transmissionVolume);
+            var transmission = CreateBus(enumerator, AudioBusId.Transmission, transmissionOutputId, capture.WaveFormat);
             lock (_gate) _transmission = transmission;
             capture.DataAvailable += OnDataAvailable;
             capture.RecordingStopped += OnCaptureStopped;
@@ -83,12 +90,9 @@ public sealed class MicrophoneAudioEngine : IDisposable
         }
     }
 
-    private BusState CreateBus(MMDeviceEnumerator enumerator, AudioBusId id, string? outputId,
-        WaveFormat format, bool routed, float volume)
+    private BusState CreateBus(MMDeviceEnumerator enumerator, AudioBusId id, string? outputId, WaveFormat format)
     {
-        var bus = new BusState(id);
-        bus.Mix.Routed = routed;
-        bus.Mix.Volume = Math.Clamp(volume, 0f, 1f);
+        var bus = new BusState(id, _mixer.Get(id));
         if (string.IsNullOrWhiteSpace(outputId)) return bus;
         try
         {
@@ -119,20 +123,19 @@ public sealed class MicrophoneAudioEngine : IDisposable
         }
     }
 
-    public void ConfigureBus(AudioBusId id, bool? routed = null, bool? muted = null, float? volume = null)
+    private void OnMixChanged(object? sender, EventArgs e)
     {
         lock (_gate)
         {
-            var bus = id == AudioBusId.Monitor ? _monitor : _transmission;
-            if (routed.HasValue)
-            {
-                bus.Mix.Routed = routed.Value;
-                if (!bus.Mix.Routed) bus.Buffer?.ClearBuffer();
-            }
-            if (muted.HasValue) bus.Mix.Muted = muted.Value;
-            if (volume.HasValue) bus.Mix.Volume = Math.Clamp(volume.Value, 0f, 1f);
-            if (bus.Samples is not null) bus.Samples.Volume = bus.Mix.EffectiveGain;
+            ApplyMix(_monitor);
+            ApplyMix(_transmission);
         }
+    }
+
+    private static void ApplyMix(BusState bus)
+    {
+        if (!bus.Mix.Routed) bus.Buffer?.ClearBuffer();
+        if (bus.Samples is not null) bus.Samples.Volume = bus.Mix.EffectiveGain;
     }
 
     private void OnDataAvailable(object? sender, WaveInEventArgs e)
@@ -214,7 +217,8 @@ public sealed class MicrophoneAudioEngine : IDisposable
             capture = _capture; captureDevice = _captureDevice;
             monitor = _monitor; transmission = _transmission;
             _capture = null; _captureDevice = null;
-            _monitor = new(AudioBusId.Monitor); _transmission = new(AudioBusId.Transmission);
+            _monitor = new BusState(AudioBusId.Monitor, _mixer.Monitor);
+            _transmission = new BusState(AudioBusId.Transmission, _mixer.Transmission);
             IsRunning = false;
         }
         if (capture is not null)
@@ -242,7 +246,9 @@ public sealed class MicrophoneAudioEngine : IDisposable
     public void Dispose()
     {
         if (_disposed) return;
-        Stop(); _disposed = true;
+        _mixer.Monitor.Changed -= OnMixChanged;
+        _mixer.Transmission.Changed -= OnMixChanged;
+        Stop();
+        _disposed = true;
     }
 }
-

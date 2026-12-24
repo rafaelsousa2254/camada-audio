@@ -41,4 +41,47 @@ public sealed class BusMixControlTests
         var bus = new BusMixControl { Routed = true, Volume = 1f };
         Assert.Equal(expected, bus.MeasureOutputLevel(input), 5);
     }
+
+    [Fact]
+    public void ChangedFiresOnlyWhenStateActuallyChanges()
+    {
+        var bus = new BusMixControl();
+        var raised = 0;
+        bus.Changed += (_, _) => raised++;
+
+        bus.Volume = 1f;
+        bus.Routed = false;
+        bus.Muted = false;
+        Assert.Equal(0, raised);
+
+        bus.Volume = 0.5f;
+        bus.Routed = true;
+        bus.Muted = true;
+        Assert.Equal(3, raised);
+    }
+
+    [Fact]
+    public void SharedMixerExposesTheSameInstanceToAllConsumers()
+    {
+        var mixer = new BusMixer();
+        Assert.Same(mixer.Monitor, mixer.Get(AudioBusId.Monitor));
+        Assert.Same(mixer.Transmission, mixer.Get(AudioBusId.Transmission));
+        Assert.NotSame(mixer.Monitor, mixer.Transmission);
+    }
+
+    [Fact]
+    public void MuteAndVolumeOnOneBusDoNotNotifyTheOther()
+    {
+        var mixer = new BusMixer();
+        var monitorNotifications = 0;
+        var transmissionNotifications = 0;
+        mixer.Monitor.Changed += (_, _) => monitorNotifications++;
+        mixer.Transmission.Changed += (_, _) => transmissionNotifications++;
+
+        mixer.Monitor.Volume = 0.3f;
+        mixer.Monitor.Muted = true;
+
+        Assert.Equal(2, monitorNotifications);
+        Assert.Equal(0, transmissionNotifications);
+    }
 }
