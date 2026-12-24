@@ -78,12 +78,11 @@ VB-CABLE é um driver de terceiros. Sua instalação exige privilégio de admini
 ```text
 src/
   CamadaAudio.Core/       Controles e serviços independentes da interface
+  CamadaAudio.AudioEngine/ Captura, roteamento e reprodução WASAPI (NAudio)
   CamadaAudio.UI/
-    Audio/                Captura do microfone e reprodução da biblioteca
     Converters/           Conversores de binding WPF
     Hotkeys/              Registro de atalhos globais (RegisterHotKey)
-    Models/               Modelos de dispositivos de áudio
-    ViewModels/           Estado e comandos da aplicação
+    ViewModels/           Estado e comandos da aplicação (VM + coordinators)
     Views/                Telas WPF, incluindo a biblioteca
     App.xaml              Paleta e estilos globais
     MainWindow.xaml       Shell, navegação e mesa de som
@@ -92,7 +91,7 @@ tests/
 scripts/                  Verificações auxiliares
 ```
 
-O motor de captura e roteamento está em `CamadaAudio.UI/Audio` neste estágio. A separação em projetos e módulos adicionais fica para quando os recursos planejados forem implementados.
+O motor de captura e roteamento vive em `CamadaAudio.AudioEngine` (projeto separado, único consumidor de NAudio). A separação dos demais módulos previstos fica para quando os recursos planejados forem implementados.
 
 ## Arquitetura prevista
 
