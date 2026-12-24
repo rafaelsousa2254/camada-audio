@@ -224,7 +224,7 @@
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <StackPanel Orientation="Horizontal">
                                 <Border Width="36" Height="36" CornerRadius="10" Background="#211A3A">
@@ -258,7 +258,30 @@
                                 <TextBlock Text="-36 dB                                      +12 dB" FontSize="9"
                                            Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
                             </StackPanel>
-                            <Border Grid.Row="4" Background="{StaticResource PanelAltBrush}" CornerRadius="7" Padding="10,8">
+                            <StackPanel Grid.Row="4" Margin="0,12,0,0">
+                                <Grid>
+                                    <TextBlock Text="ÁUDIO DO SISTEMA" Style="{StaticResource SectionLabel}"/>
+                                    <TextBlock Text="LOOPBACK" HorizontalAlignment="Right" FontSize="9" FontWeight="Bold"
+                                               Foreground="{StaticResource AccentBrush}"/>
+                                </Grid>
+                                <CheckBox Content="Capturar o que toca no PC" FontSize="11" Margin="0,8,0,0"
+                                          IsChecked="{Binding SystemCaptureEnabled}"
+                                          IsEnabled="{Binding DeviceSelectionEnabled}"/>
+                                <ComboBox ItemsSource="{Binding Outputs}" SelectedItem="{Binding SelectedSystemOutput}"
+                                          IsEnabled="{Binding DeviceSelectionEnabled}" Margin="0,8,0,0"
+                                          Visibility="{Binding SystemCaptureEnabled, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/></DataTemplate></ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <Grid Margin="0,10,0,0"
+                                      Visibility="{Binding SystemCaptureEnabled, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="Volume do sistema" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                                    <TextBlock Text="{Binding SystemVolume, StringFormat={}{0:P0}}" HorizontalAlignment="Right"
+                                               FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
+                                </Grid>
+                                <Slider Minimum="0" Maximum="1" Value="{Binding SystemVolume, UpdateSourceTrigger=PropertyChanged}"
+                                        Visibility="{Binding SystemCaptureEnabled, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                            </StackPanel>
+                            <Border Grid.Row="5" Background="{StaticResource PanelAltBrush}" CornerRadius="7" Padding="10,8">
                                 <Grid>
                                     <TextBlock Text="MOTOR" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"/>
                                     <TextBlock Text="{Binding RunLabel}" HorizontalAlignment="Right" FontSize="10" FontWeight="SemiBold"

@@ -25,6 +25,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private double _transmissionLevel;
     private double _inputGain;
     private bool _busy;
+    private bool _systemCaptureEnabled;
+    private AudioDevice? _selectedSystemOutput;
     private string? _toastMessage;
     private string _currentView = "Mesa";
     private string _importCategory = "Geral";
@@ -101,6 +103,21 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public string ImportCategory { get => _importCategory; set { _importCategory = value; OnChanged(); } }
     public string? MonitorOutputId => SelectedMonitorOutput?.Id;
     public string? TransmissionOutputId => SelectedTransmissionOutput?.Id;
+    public bool SystemCaptureEnabled
+    {
+        get => _systemCaptureEnabled;
+        set { _systemCaptureEnabled = value; OnChanged(); UpdateCommands(); }
+    }
+    public AudioDevice? SelectedSystemOutput
+    {
+        get => _selectedSystemOutput;
+        set { _selectedSystemOutput = value; OnChanged(); UpdateCommands(); }
+    }
+    public double SystemVolume
+    {
+        get => _engine.SystemGain;
+        set { _engine.SystemGain = (float)value; OnChanged(); }
+    }
     public string? ToastMessage
     {
         get => _toastMessage;
@@ -161,6 +178,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             SelectedTransmissionOutput = Outputs.FirstOrDefault(x => x.Id == SelectedTransmissionOutput?.Id)
                 ?? Outputs.FirstOrDefault(x => x.Name.Contains("CABLE Input", StringComparison.OrdinalIgnoreCase))
                 ?? Outputs.FirstOrDefault();
+            SelectedSystemOutput = Outputs.FirstOrDefault(x => x.Id == SelectedSystemOutput?.Id)
+                ?? SelectedMonitorOutput ?? Outputs.FirstOrDefault();
             Status = Inputs.Count == 0 || Outputs.Count == 0 ? "Dispositivo não encontrado" : "Dispositivos prontos";
             StatusDetail = $"{Inputs.Count} entrada(s) e {Outputs.Count} saída(s) WASAPI ativa(s).";
             ToastMessage = StatusDetail;
@@ -172,7 +191,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private bool CanStart(object? _) => !Busy && !IsRunning && SelectedInput is not null &&
         (MonitorRouted || TransmissionRouted) &&
         (!MonitorRouted || SelectedMonitorOutput is not null) &&
-        (!TransmissionRouted || SelectedTransmissionOutput is not null);
+        (!TransmissionRouted || SelectedTransmissionOutput is not null) &&
+        (!SystemCaptureEnabled || SelectedSystemOutput is not null);
 
     private void Start()
     {
@@ -180,10 +200,13 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         try
         {
             _engine.InputGainDb = (float)InputGain;
-            _engine.Start(SelectedInput.Id, SelectedMonitorOutput?.Id, SelectedTransmissionOutput?.Id);
+            var systemId = SystemCaptureEnabled ? SelectedSystemOutput?.Id : null;
+            _engine.Start(SelectedInput.Id, SelectedMonitorOutput?.Id, SelectedTransmissionOutput?.Id, systemId);
             MonitorLevel = TransmissionLevel = 0;
             Status = "Roteamento ativo";
-            StatusDetail = $"Microfone: {SelectedInput.Name}. Cada barramento possui saída e controles independentes.";
+            StatusDetail = systemId is null
+                ? $"Microfone: {SelectedInput.Name}. Cada barramento possui saída e controles independentes."
+                : $"Microfone: {SelectedInput.Name}. Áudio do sistema (loopback) incluído no mix.";
             ToastMessage = "Motor de áudio iniciado com sucesso!";
             UpdateCommands();
         }

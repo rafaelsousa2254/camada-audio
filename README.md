@@ -2,7 +2,7 @@
 
 Aplicativo desktop para Windows, com WPF/.NET 11 e NAudio 2.2.1 (MIT). O projeto permanece isolado nesta pasta.
 
-## Etapa atual: 4 de 8
+## Etapa atual: 5 de 8
 
 A captura do microfone alimenta dois barramentos WASAPI independentes:
 
@@ -11,7 +11,13 @@ A captura do microfone alimenta dois barramentos WASAPI independentes:
 
 Cada barramento tem dispositivo de saída, roteamento do microfone, volume mestre, mute e medidor próprios. O canal pode enviar para um, ambos ou nenhum. É possível alterar roteamento, mute e volumes enquanto o motor está ativo. Para trocar os dispositivos, pare o motor primeiro. O motor só captura quando iniciado pelo usuário.
 
-O processamento ainda usa uma cópia simples dos buffers capturados para cada saída. Não há mixer de vários canais, PAN, efeitos ou roteamento por fonte além do microfone nesta etapa. O medidor mostra o pico estimado após ganho e controles do barramento; não mede retorno acústico no dispositivo final.
+### Áudio do sistema (loopback)
+
+Além do microfone, o motor pode capturar **o que toca no PC** via WASAPI loopback e misturá-lo no mesmo mix antes dos barramentos. Ative **"Capturar o que toca no PC"** na seção *Áudio do sistema* do card do microfone, escolha o dispositivo de saída a ser capturado (padrão: saída do Monitor) e ajuste o volume do sistema. O loopback entra no mix junto com a voz e é roteado para os barramentos conforme o roteamento de cada um.
+
+O Windows não expõe API pública para capturar áudio de um processo específico (ex.: só o Spotify); o loopback captura **todo** o áudio reproduzido no dispositivo de saída escolhido. Apps que usam áudio exclusivo não aparecem no loopback. O dispositivo de loopback precisa existir ao iniciar o motor — a troca de dispositivos continua exigindo parar o motor.
+
+O processamento do mix (ganho de entrada, ganho do sistema, soma mic+loopback) usa buffers float32; o medidor mede o pico do mix resultante após os controles do barramento. Não há mixer de vários canais com PAN, efeitos ou roteamento por fonte além do microfone e do loopback nesta etapa.
 
 ## Usar transmissão como microfone em apps
 
@@ -28,8 +34,9 @@ VB-CABLE é um driver de terceiros. Sua instalação exige privilégio de admini
 ## Limitações desta etapa
 
 - WASAPI compartilhado com período solicitado de 60 ms; latência efetiva depende de hardware, driver e Windows.
-- O ganho de entrada e o medidor são calculados para PCM 16-bit e IEEE float 32-bit. Outros formatos passam pelo caminho de áudio sem ganho digital adicional ou leitura de pico.
+- O ganho de entrada, o ganho do sistema e o medidor são calculados para PCM 16-bit e IEEE float 32-bit. Outros formatos passam pelo caminho de áudio sem ganho digital adicional ou leitura de pico.
 - Erros de captura e saída são apresentados, mas a reconexão automática após desconexão ainda não existe.
+- O loopback captura o dispositivo de saída inteiro (não há filtro por processo) e é criado na inicialização do motor.
 - Mute/volume podem parar ou atenuar o sinal no barramento, mas não existem controles de PAN, SOLO, gate, compressor ou canais múltiplos ainda.
 
 ## Plano técnico
@@ -37,8 +44,8 @@ VB-CABLE é um driver de terceiros. Sua instalação exige privilégio de admini
 1. Estrutura WPF, identidade visual e shell da mesa (concluída).
 2. Enumerar dispositivos WASAPI e implementar captura/reprodução real de microfone (concluída).
 3. Barramentos Monitor e Transmissão com volumes, mute, medidores, saídas e roteamento independentes (concluída).
-4. Soundboard e reprodução simultânea com destinos e volumes por som (concluída nesta etapa).
-5. Captura por processo quando suportada pelo Windows, sem dependência de API interna do Spotify.
+4. Soundboard e reprodução simultânea com destinos e volumes por som (concluída).
+5. Captura do áudio do sistema via WASAPI loopback, sem dependência de API interna do Spotify (concluída; captura por processo específico não existe em API pública do Windows — ver seção acima).
 6. Pipeline de voz e processadores modulares, avaliando bibliotecas gratuitas compatíveis.
 7. Perfis e persistência SQLite; atalhos e demais recursos selecionados.
 8. Validação, otimização e empacotamento.
