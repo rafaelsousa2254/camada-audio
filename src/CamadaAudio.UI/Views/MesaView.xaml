@@ -340,19 +340,21 @@
                 </views:ChannelStrip.Body>
                 </views:ChannelStrip>
 
-                <!-- 05 · SPOTIFY E APLICATIVOS (Captura por aplicativo via WASAPI Loopback) -->
-                <views:ChannelStrip Width="190" Margin="0,0,8,0" Number="05" Title="SPOTIFY"
-                                    Footer="Captura por aplicativo"
+                <!-- 05 · SPOTIFY & YOUTUBE / CHROME (Captura por aplicativo) -->
+                <views:ChannelStrip Width="190" Margin="0,0,8,0" Number="05" Title="SPOTIFY / YT"
+                                    Footer="Spotify, Chrome e YouTube"
                                     Accent="{DynamicResource YellowBrush}" AccentDim="{DynamicResource YellowDimBrush}"
-                                    Badge="ATIVO" BadgeBackground="{DynamicResource YellowDimBrush}"
+                                    Badge="DUPLO" BadgeBackground="{DynamicResource YellowDimBrush}"
                                     BadgeForeground="{DynamicResource YellowBrush}"><views:ChannelStrip.Body>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="CAPTURA POR APLICATIVO" Style="{StaticResource SectionLabel}"/>
-                        <CheckBox Content="Capturar áudio do Spotify / Apps" FontSize="11" Margin="0,8,0,0"
+                        <TextBlock Text="FONTES DE MÍDIA" Style="{StaticResource SectionLabel}"/>
+                        <CheckBox Content="Capturar Spotify" FontSize="11" Margin="0,8,0,0"
                                   IsChecked="{Binding SpotifyCaptureEnabled}"
                                   IsEnabled="{Binding DeviceSelectionEnabled}"/>
-                        <Grid Margin="0,12,0,0"
-                              Visibility="{Binding SpotifyCaptureEnabled, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <CheckBox Content="Capturar Chrome / YouTube" FontSize="11" Margin="0,6,0,0"
+                                  IsChecked="{Binding SystemCaptureEnabled}"
+                                  IsEnabled="{Binding DeviceSelectionEnabled}"/>
+                        <Grid Margin="0,12,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -361,7 +363,7 @@
                                 <StackPanel Margin="0,0,8,0">
                                     <TextBlock Text="100%" FontSize="8" HorizontalAlignment="Center"
                                                Foreground="{DynamicResource MutedBrush}"/>
-                                    <Slider Style="{StaticResource Fader}" Height="150" Minimum="0" Maximum="1"
+                                    <Slider Style="{StaticResource Fader}" Height="140" Minimum="0" Maximum="1"
                                             Tag="{DynamicResource YellowBrush}"
                                             Value="{Binding SpotifyVolume, UpdateSourceTrigger=PropertyChanged}"/>
                                     <TextBlock Text="0%" FontSize="8" HorizontalAlignment="Center"
