@@ -87,6 +87,27 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _engine.InputLevelChanged += (_, level) =>
             Application.Current?.Dispatcher.BeginInvoke(() => InputLevel = level * 100);
         _engine.Faulted += (_, message) => Application.Current?.Dispatcher.BeginInvoke(() => HandleFault(message));
+        _engine.RecoveryStarted += (_, reason) => Application.Current?.Dispatcher.BeginInvoke(() =>
+        {
+            Status = "Recuperando dispositivo";
+            StatusDetail = $"Aguardando o dispositivo de áudio voltar. {reason}";
+            ToastMessage = StatusDetail;
+            UpdateCommands();
+        });
+        _engine.RecoverySucceeded += (_, message) => Application.Current?.Dispatcher.BeginInvoke(() =>
+        {
+            Status = "Dispositivo recuperado";
+            StatusDetail = "O motor foi reiniciado automaticamente.";
+            ToastMessage = message;
+            UpdateCommands();
+        });
+        _engine.RecoveryFailed += (_, message) => Application.Current?.Dispatcher.BeginInvoke(() =>
+        {
+            Status = "Recuperação falhou";
+            StatusDetail = message;
+            ToastMessage = message;
+            UpdateCommands();
+        });
         _ = RefreshAsync();
     }
 

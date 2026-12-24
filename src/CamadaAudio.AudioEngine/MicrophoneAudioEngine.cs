@@ -24,6 +24,7 @@ public sealed class MicrophoneAudioEngine : IDisposable
     }
 
     private readonly object _gate = new();
+    private readonly object _lifecycle = new();
     private readonly BusMixer _mixer;
     private WasapiCapture? _capture;
     private MMDevice? _captureDevice;
@@ -34,9 +35,19 @@ public sealed class MicrophoneAudioEngine : IDisposable
     private ISampleProvider? _source;
     private BusState _monitor;
     private BusState _transmission;
+    private DeviceChangeWatcher? _watcher;
+    private StartArgs? _startArgs;
+    private CancellationTokenSource? _recoveryCts;
+    private volatile bool _recovering;
     private bool _disposed;
     private float _inputGainDb;
     private float _systemGain = 1f;
+
+    private const int RecoveryAttempts = 15;
+    private const int RecoveryDelayMs = 1000;
+
+    internal sealed record StartArgs(string CaptureId, string? MonitorOutputId,
+        string? TransmissionOutputId, string? SystemCaptureId);
 
     public event EventHandler<BusLevelEventArgs>? BusLevelChanged;
 
@@ -44,7 +55,18 @@ public sealed class MicrophoneAudioEngine : IDisposable
     public event EventHandler<float>? InputLevelChanged;
 
     public event EventHandler<string>? Faulted;
+
+    /// <summary>Um dispositivo sumiu e a recuperação automática começou (thread de fundo).</summary>
+    public event EventHandler<string>? RecoveryStarted;
+
+    /// <summary>O dispositivo voltou e o motor foi reiniciado (thread de fundo).</summary>
+    public event EventHandler<string>? RecoverySucceeded;
+
+    /// <summary>O dispositivo não voltou dentro do tempo limite; o motor está parado.</summary>
+    public event EventHandler<string>? RecoveryFailed;
+
     public bool IsRunning { get; private set; }
+    public bool IsRecovering => _recovering;
     public float InputGainDb { get => _inputGainDb; set => _inputGainDb = Math.Clamp(value, -36f, 12f); }
     public float SystemGain { get => _systemGain; set => _systemGain = Math.Clamp(value, 0f, 1f); }
     public VoicePipeline Pipeline { get; } = new();
@@ -56,6 +78,8 @@ public sealed class MicrophoneAudioEngine : IDisposable
         _transmission = new BusState(AudioBusId.Transmission, mixer.Transmission);
         mixer.Monitor.Changed += OnMixChanged;
         mixer.Transmission.Changed += OnMixChanged;
+        _watcher = new DeviceChangeWatcher();
+        _watcher.Changed += OnDeviceChanged;
     }
 
     public static IReadOnlyList<AudioDevice> Enumerate(DeviceFlow flow)
@@ -69,16 +93,55 @@ public sealed class MicrophoneAudioEngine : IDisposable
     public void Start(string captureId, string? monitorOutputId, string? transmissionOutputId, string? systemCaptureId = null)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        Stop();
+        ValidateStart(_mixer.Monitor.Routed, _mixer.Transmission.Routed,
+            monitorOutputId, transmissionOutputId, systemCaptureId);
+        var args = new StartArgs(captureId, monitorOutputId, transmissionOutputId, systemCaptureId);
+        lock (_lifecycle)
+        {
+            CancelRecovery();
+            StopCore(clearArgs: true);
+            lock (_gate) _startArgs = args;
+            try
+            {
+                StartCore(args);
+            }
+            catch
+            {
+                lock (_gate) _startArgs = null;
+                StopCore(clearArgs: true);
+                throw;
+            }
+        }
+    }
+
+    /// <summary>Regras de partida puras (sem WASAPI) — cobertas pelos testes.
+    /// Inclui a trava anti-feedback: loopback não pode capturar uma saída em uso.</summary>
+    internal static void ValidateStart(bool monitorRouted, bool transmissionRouted,
+        string? monitorOutputId, string? transmissionOutputId, string? systemCaptureId)
+    {
         if (string.IsNullOrWhiteSpace(monitorOutputId) && string.IsNullOrWhiteSpace(transmissionOutputId))
             throw new InvalidOperationException("Selecione pelo menos uma saída de barramento.");
-        if (_mixer.Monitor.Routed && string.IsNullOrWhiteSpace(monitorOutputId))
+        if (monitorRouted && string.IsNullOrWhiteSpace(monitorOutputId))
             throw new InvalidOperationException("O barramento Monitor está roteado, mas não tem saída selecionada.");
-        if (_mixer.Transmission.Routed && string.IsNullOrWhiteSpace(transmissionOutputId))
+        if (transmissionRouted && string.IsNullOrWhiteSpace(transmissionOutputId))
             throw new InvalidOperationException("O barramento Transmissão está roteado, mas não tem saída selecionada.");
-        if (!_mixer.Monitor.Routed && !_mixer.Transmission.Routed)
+        if (!monitorRouted && !transmissionRouted)
             throw new InvalidOperationException("Roteie o microfone para pelo menos um barramento.");
+        if (!string.IsNullOrWhiteSpace(systemCaptureId) &&
+            (string.Equals(systemCaptureId, monitorOutputId, StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(systemCaptureId, transmissionOutputId, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException(
+                "O áudio do sistema não pode ser capturado do mesmo dispositivo de saída dos barramentos: " +
+                "o que a mesa tocar voltaria a ser capturado (feedback). " +
+                "Escolha outro dispositivo para o áudio do sistema ou para a saída.");
+    }
 
+    private void StartCore(StartArgs args)
+    {
+        var captureId = args.CaptureId;
+        var monitorOutputId = args.MonitorOutputId;
+        var transmissionOutputId = args.TransmissionOutputId;
+        var systemCaptureId = args.SystemCaptureId;
         using var enumerator = new MMDeviceEnumerator();
         var captureDevice = enumerator.GetDevice(captureId);
         lock (_gate) _captureDevice = captureDevice;
@@ -146,7 +209,7 @@ public sealed class MicrophoneAudioEngine : IDisposable
         }
         catch
         {
-            Stop();
+            StopCore(clearArgs: false);
             throw;
         }
     }
@@ -180,11 +243,10 @@ public sealed class MicrophoneAudioEngine : IDisposable
             bus.Output.Init(new SampleToWaveProvider(bus.Samples));
             bus.Output.PlaybackStopped += (_, e) =>
             {
-                if (e.Exception is not null)
-                {
-                    IsRunning = false;
-                    Faulted?.Invoke(this, $"Barramento {id}: saída interrompida: {e.Exception.Message}");
-                }
+                if (e.Exception is null) return;
+                if (TryBeginRecovery()) return;
+                IsRunning = false;
+                Faulted?.Invoke(this, $"Barramento {id}: saída interrompida: {e.Exception.Message}");
             };
             return bus;
         }
@@ -288,6 +350,7 @@ public sealed class MicrophoneAudioEngine : IDisposable
 
     private void OnCaptureStopped(object? sender, StoppedEventArgs e)
     {
+        if (_recovering || TryBeginRecovery()) return;
         IsRunning = false;
         Faulted?.Invoke(this, e.Exception is null
             ? "Captura encerrada pelo Windows"
@@ -296,13 +359,151 @@ public sealed class MicrophoneAudioEngine : IDisposable
 
     private void OnSystemStopped(object? sender, StoppedEventArgs e)
     {
+        if (_recovering || TryBeginRecovery()) return;
         IsRunning = false;
         Faulted?.Invoke(this, e.Exception is null
             ? "Captura de áudio do sistema encerrada pelo Windows"
             : $"Áudio do sistema interrompido: {e.Exception.Message}");
     }
 
+    // ==================== RECUPERAÇÃO DE DISPOSITIVOS ====================
+
+    private void OnDeviceChanged(object? sender, DeviceChange change)
+    {
+        if (change.Kind is DeviceChangeKind.DefaultChanged or DeviceChangeKind.Added) return;
+        if (!IsRunning || _recovering) return;
+        StartArgs? args;
+        lock (_gate) args = _startArgs;
+        if (args is null || !IsRelevant(args, change.DeviceId)) return;
+        if (change.Kind == DeviceChangeKind.StateChanged && change.State == DeviceState.Active) return;
+        BeginRecovery(args, $"Dispositivo de áudio desconectado ou desativado ({change.DeviceId}).");
+    }
+
+    internal static bool IsRelevant(StartArgs args, string deviceId)
+        => Ids(args).Any(id => string.Equals(id, deviceId, StringComparison.OrdinalIgnoreCase));
+
+    private static IEnumerable<string?> Ids(StartArgs args)
+    {
+        yield return args.CaptureId;
+        yield return args.MonitorOutputId;
+        yield return args.TransmissionOutputId;
+        yield return args.SystemCaptureId;
+    }
+
+    private static string? MissingDeviceId(StartArgs args)
+    {
+        using var enumerator = new MMDeviceEnumerator();
+        foreach (var id in Ids(args))
+        {
+            if (string.IsNullOrWhiteSpace(id)) continue;
+            try
+            {
+                using var device = enumerator.GetDevice(id);
+                if (device.State != DeviceState.Active) return id;
+            }
+            catch { return id; }
+        }
+        return null;
+    }
+
+    private bool TryBeginRecovery()
+    {
+        StartArgs? args;
+        lock (_gate)
+        {
+            if (_recovering || _disposed) return false;
+            args = _startArgs;
+        }
+        if (args is null || MissingDeviceId(args) is null) return false;
+        BeginRecovery(args, "Dispositivo de áudio desconectado durante a reprodução.");
+        return true;
+    }
+
+    private void BeginRecovery(StartArgs args, string reason)
+    {
+        CancellationToken token;
+        lock (_gate)
+        {
+            if (_recovering || _disposed) return;
+            _recovering = true;
+            _recoveryCts = new CancellationTokenSource();
+            token = _recoveryCts.Token;
+        }
+        _ = Task.Run(() => RecoverAsync(args, reason, token));
+    }
+
+    private async Task RecoverAsync(StartArgs args, string reason, CancellationToken token)
+    {
+        try
+        {
+            lock (_lifecycle) StopCore(clearArgs: false);
+            RecoveryStarted?.Invoke(this, reason);
+            for (var attempt = 1; attempt <= RecoveryAttempts; attempt++)
+            {
+                await Task.Delay(RecoveryDelayMs, token).ConfigureAwait(false);
+                if (MissingDeviceId(args) is not null) continue;
+                var started = false;
+                lock (_lifecycle)
+                {
+                    bool canStart;
+                    lock (_gate) canStart = !token.IsCancellationRequested && _startArgs is not null;
+                    if (canStart)
+                    {
+                        StopCore(clearArgs: false);
+                        try { StartCore(args); started = true; }
+                        catch { /* dispositivo ainda ocupado: próxima tentativa */ }
+                    }
+                }
+                if (started)
+                {
+                    FinishRecovery();
+                    RecoverySucceeded?.Invoke(this,
+                        $"Dispositivo de áudio recuperado (tentativa {attempt} de {RecoveryAttempts}).");
+                    return;
+                }
+                bool aborted;
+                lock (_gate) aborted = token.IsCancellationRequested || _startArgs is null;
+                if (aborted) { FinishRecovery(); return; }
+            }
+            FinishRecovery();
+            RecoveryFailed?.Invoke(this, $"O dispositivo não voltou após {RecoveryAttempts} s: {reason}");
+        }
+        catch (OperationCanceledException)
+        {
+            FinishRecovery();
+        }
+        catch (Exception ex)
+        {
+            FinishRecovery();
+            RecoveryFailed?.Invoke(this, $"Falha ao recuperar o dispositivo de áudio: {ex.Message}");
+        }
+    }
+
+    private void FinishRecovery()
+    {
+        lock (_gate)
+        {
+            _recovering = false;
+            _recoveryCts?.Dispose();
+            _recoveryCts = null;
+        }
+    }
+
+    private void CancelRecovery()
+    {
+        lock (_gate) _recoveryCts?.Cancel();
+    }
+
     public void Stop()
+    {
+        lock (_lifecycle)
+        {
+            CancelRecovery();
+            StopCore(clearArgs: true);
+        }
+    }
+
+    private void StopCore(bool clearArgs)
     {
         WasapiCapture? capture;
         MMDevice? captureDevice;
@@ -340,6 +541,7 @@ public sealed class MicrophoneAudioEngine : IDisposable
         DisposeBus(transmission);
         captureDevice?.Dispose();
         loopbackDevice?.Dispose();
+        if (clearArgs) lock (_gate) _startArgs = null;
     }
 
     private static void DisposeBus(BusState bus)
@@ -355,9 +557,19 @@ public sealed class MicrophoneAudioEngine : IDisposable
     public void Dispose()
     {
         if (_disposed) return;
+        _disposed = true;
         _mixer.Monitor.Changed -= OnMixChanged;
         _mixer.Transmission.Changed -= OnMixChanged;
-        Stop();
-        _disposed = true;
+        if (_watcher is not null)
+        {
+            _watcher.Changed -= OnDeviceChanged;
+            _watcher.Dispose();
+            _watcher = null;
+        }
+        lock (_lifecycle)
+        {
+            CancelRecovery();
+            StopCore(clearArgs: true);
+        }
     }
 }
