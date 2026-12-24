@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:CamadaAudio.UI.Views"
         xmlns:wv="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
-        Title="Camada Audio" Height="940" Width="1560" MinHeight="740" MinWidth="1280"
+        Title="Camada Audio" Height="820" Width="1400" MinHeight="600" MinWidth="1000"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
         FontFamily="Segoe UI" UseLayoutRounding="True" Closing="Window_Closing">
