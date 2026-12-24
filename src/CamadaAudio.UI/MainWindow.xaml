@@ -265,20 +265,25 @@
                 </Grid>
             </Border>
 
-            <!-- ==================== CONTEÚDO FLUIDO E PROPORCIONAL ==================== -->
-            <Grid Grid.Row="1" Margin="16,14,16,12">
-                <!-- ==================== MESA (console de canais) ==================== -->
-                <views:MesaView Visibility="{Binding IsMesaView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                
-                <!-- ==================== BIBLIOTECA ==================== -->
-                <views:BibliotecaView Visibility="{Binding IsBibliotecaView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+            <!-- ==================== CONTEÚDO COM SCROLL AUTOMÁTICO (Sem cortes) ==================== -->
+            <ScrollViewer Grid.Row="1" Margin="16,14,16,12"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Auto"
+                          Focusable="False">
+                <Grid>
+                    <!-- ==================== MESA (console de canais) ==================== -->
+                    <views:MesaView Visibility="{Binding IsMesaView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                    
+                    <!-- ==================== BIBLIOTECA ==================== -->
+                    <views:BibliotecaView Visibility="{Binding IsBibliotecaView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
-                <!-- ==================== VOZ E EFEITOS ==================== -->
-                <views:EfeitosView Visibility="{Binding IsEfeitosView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                    <!-- ==================== VOZ E EFEITOS ==================== -->
+                    <views:EfeitosView Visibility="{Binding IsEfeitosView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
-                <!-- ==================== PERFIS ==================== -->
-                <views:PerfisView Visibility="{Binding IsPerfisView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-            </Grid>
+                    <!-- ==================== PERFIS ==================== -->
+                    <views:PerfisView Visibility="{Binding IsPerfisView, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                </Grid>
+            </ScrollViewer>
 
             <!-- ==================== BARRA DE STATUS ==================== -->
             <Border Grid.Row="2" Background="{DynamicResource RailBrush}" BorderBrush="{DynamicResource LineBrush}"
