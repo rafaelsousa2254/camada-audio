@@ -450,68 +450,73 @@
             </StackPanel>
         </ScrollViewer>
 
-        <!-- ==================== AÇÕES E ESTADO ==================== -->
-        <Grid Grid.Row="2" Grid.ColumnSpan="5">
+        <!-- ==================== PAINÉIS INFERIORES ==================== -->
+        <Grid Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.1*"/>
+                <ColumnDefinition Width="1.3*"/>
                 <ColumnDefinition Width="12"/>
-                <ColumnDefinition Width="1.1*"/>
-                <ColumnDefinition Width="12"/>
-                <ColumnDefinition Width="0.8*"/>
+                <ColumnDefinition Width="1*"/>
             </Grid.ColumnDefinitions>
-            <Border Grid.Column="0" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}"
-                    BorderThickness="1" CornerRadius="10" Padding="16">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <TextBlock Text="Biblioteca de áudios" FontSize="14" FontWeight="SemiBold"/>
-                    <TextBlock Grid.Row="1" Text="Reproduza sons pela saída local ou pela transmissão." FontSize="11"
-                               Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="Importar áudio" Command="{Binding ImportSoundsCommand}"
-                                Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"/>
-                        <Button Content="Abrir biblioteca" Command="{Binding NavigateCommand}" CommandParameter="Biblioteca"
-                                Style="{StaticResource PrimaryButton}"/>
-                    </StackPanel>
-                </Grid>
-            </Border>
+
+            <!-- Coluna Esquerda: Estado do sistema (acima) + Biblioteca de áudios (abaixo) -->
+            <StackPanel Grid.Column="0">
+                <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}"
+                        BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="9" Height="9" Fill="{DynamicResource GreenBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Estado do sistema" FontSize="14" FontWeight="SemiBold" Margin="8,0,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,10,0,0">
+                            <TextBlock Text="{Binding Status}" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBrush}"/>
+                            <TextBlock Text="{Binding StatusDetail}" FontSize="10" Foreground="{DynamicResource MutedBrush}"
+                                       TextWrapping="Wrap" MaxHeight="42" Margin="0,5,0,8"/>
+                            <TextBlock Text="WASAPI · NAudio 2.2.1" FontSize="10" Foreground="{DynamicResource MutedBrush}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}"
+                        BorderThickness="1" CornerRadius="10" Padding="16">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Biblioteca de áudios" FontSize="14" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Row="1" Text="Reproduza sons pela saída local ou pela transmissão." FontSize="11"
+                                   Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,12"/>
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Importar áudio" Command="{Binding ImportSoundsCommand}"
+                                    Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"/>
+                            <Button Content="Abrir biblioteca" Command="{Binding NavigateCommand}" CommandParameter="Biblioteca"
+                                    Style="{StaticResource PrimaryButton}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- Coluna Direita: Controles rápidos -->
             <Border Grid.Column="2" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}"
-                    BorderThickness="1" CornerRadius="10" Padding="16">
+                    BorderThickness="1" CornerRadius="10" Padding="16" VerticalAlignment="Stretch">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     <TextBlock Text="Controles rápidos" FontSize="14" FontWeight="SemiBold"/>
-                    <UniformGrid Grid.Row="1" Columns="2" Rows="2" Margin="0,12,0,0">
-                        <Button Content="Iniciar motor" Command="{Binding StartCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,6,6"/>
-                        <Button Content="Parar motor" Command="{Binding StopCommand}" Style="{StaticResource SecondaryButton}" Margin="6,0,0,6"/>
-                        <Button Content="Atualizar dispositivos" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButton}" Margin="0,6,6,0"/>
-                        <Button Content="Parar sons" Command="{Binding StopAllCommand}" Style="{StaticResource SecondaryButton}" Margin="6,6,0,0"/>
+                    <UniformGrid Grid.Row="1" Columns="2" Rows="2" Margin="0,12,0,0" VerticalAlignment="Center">
+                        <Button Content="Iniciar motor" Command="{Binding StartCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,6,6" Height="36"/>
+                        <Button Content="Parar motor" Command="{Binding StopCommand}" Style="{StaticResource SecondaryButton}" Margin="6,0,0,6" Height="36"/>
+                        <Button Content="Atualizar dispositivos" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButton}" Margin="0,6,6,0" Height="36"/>
+                        <Button Content="Parar sons" Command="{Binding StopAllCommand}" Style="{StaticResource SecondaryButton}" Margin="6,6,0,0" Height="36"/>
                     </UniformGrid>
-                </Grid>
-            </Border>
-            <Border Grid.Column="4" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}"
-                    BorderThickness="1" CornerRadius="10" Padding="16">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    <StackPanel Orientation="Horizontal">
-                        <Ellipse Width="9" Height="9" Fill="{DynamicResource GreenBrush}" VerticalAlignment="Center"/>
-                        <TextBlock Text="Estado do sistema" FontSize="14" FontWeight="SemiBold" Margin="8,0,0,0"/>
-                    </StackPanel>
-                    <StackPanel Grid.Row="1" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Status}" FontSize="12" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource AccentBrush}"/>
-                        <TextBlock Text="{Binding StatusDetail}" FontSize="10" Foreground="{DynamicResource MutedBrush}"
-                                   TextWrapping="Wrap" MaxHeight="42" Margin="0,5,0,10"/>
-                        <TextBlock Text="WASAPI · NAudio 2.2.1" FontSize="10" Foreground="{DynamicResource MutedBrush}"/>
-                    </StackPanel>
                 </Grid>
             </Border>
         </Grid>

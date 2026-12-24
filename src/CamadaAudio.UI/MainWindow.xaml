@@ -24,23 +24,39 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentDimBrush}"
-                                BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
-                                        VerticalAlignment="Center" Height="27">
-                                <Border Width="3" Height="9" CornerRadius="2" Background="{DynamicResource AccentBrush}"
-                                        VerticalAlignment="Center" Margin="1"/>
-                                <Border Width="3" Height="17" CornerRadius="2" Background="{DynamicResource AccentBrush}"
-                                        VerticalAlignment="Center" Margin="1"/>
-                                <Border Width="3" Height="25" CornerRadius="2" Background="#B28CFF"
-                                        VerticalAlignment="Center" Margin="1"/>
-                                <Border Width="3" Height="15" CornerRadius="2" Background="{DynamicResource AccentBrush}"
-                                        VerticalAlignment="Center" Margin="1"/>
-                                <Border Width="3" Height="21" CornerRadius="2" Background="#B28CFF"
-                                        VerticalAlignment="Center" Margin="1"/>
-                                <Border Width="3" Height="10" CornerRadius="2" Background="{DynamicResource AccentBrush}"
-                                        VerticalAlignment="Center" Margin="1"/>
-                            </StackPanel>
+                        <Border Grid.Column="0" Width="42" Height="42" CornerRadius="10" Background="Transparent"
+                                BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="1" ClipToBounds="True">
+                            <Viewbox Width="42" Height="42" Stretch="Uniform">
+                                <Grid Width="192" Height="192">
+                                    <Rectangle Width="192" Height="192" RadiusX="42.24" RadiusY="42.24">
+                                        <Rectangle.Fill>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                <GradientStop Color="#0a1628" Offset="0"/>
+                                                <GradientStop Color="#05255d" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Rectangle.Fill>
+                                    </Rectangle>
+                                    <Path Data="M136.5 50.4A66 66 0 1 0 136.5 141.6" StrokeThickness="33" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent">
+                                        <Path.Stroke>
+                                            <LinearGradientBrush StartPoint="36,24" EndPoint="156,168" MappingMode="Absolute">
+                                                <GradientStop Color="#18f3ff" Offset="0"/>
+                                                <GradientStop Color="#168dff" Offset="0.55"/>
+                                                <GradientStop Color="#b935ff" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Path.Stroke>
+                                    </Path>
+                                    <Path Data="M78 63v66l57-33z">
+                                        <Path.Fill>
+                                            <LinearGradientBrush StartPoint="36,24" EndPoint="156,168" MappingMode="Absolute">
+                                                <GradientStop Color="#18f3ff" Offset="0"/>
+                                                <GradientStop Color="#168dff" Offset="0.55"/>
+                                                <GradientStop Color="#b935ff" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Path.Fill>
+                                    </Path>
+                                    <Path Data="M37.5 90v24M49.5 81v42" Stroke="#20cfff" StrokeThickness="6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                </Grid>
+                            </Viewbox>
                         </Border>
                         <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="Camada Audio" FontSize="16" FontWeight="Bold"
@@ -100,72 +116,6 @@
                             </Style>
                         </Button.Style>
                     </Button>
-
-                    <Border Background="{DynamicResource LineBrush}" Height="1" Margin="12,16,12,14"/>
-
-                    <TextBlock Text="SAÍDAS RÁPIDAS" Style="{StaticResource SectionLabel}" Margin="12,0,0,8"/>
-                    <StackPanel Margin="12,0,0,0">
-                        <Grid Margin="0,5">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="Monitor" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
-                            <TextBlock Grid.Column="1" Text="{Binding MonitorVolume, StringFormat={}{0:P0}}"
-                                       FontSize="11" Foreground="{DynamicResource CyanBrush}"
-                                       HorizontalAlignment="Right"/>
-                        </Grid>
-                        <Grid Margin="0,5">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="Transmissão" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
-                            <TextBlock Grid.Column="1" Text="{Binding TransmissionVolume, StringFormat={}{0:P0}}"
-                                       FontSize="11" Foreground="{DynamicResource GreenBrush}"
-                                       HorizontalAlignment="Right"/>
-                        </Grid>
-                        <Grid Margin="0,5">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="Saída A2" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
-                            <TextBlock Grid.Column="1" Text="{Binding A2Volume, StringFormat={}{0:P0}}"
-                                       FontSize="11" Foreground="{DynamicResource OrangeBrush}"
-                                       HorizontalAlignment="Right"/>
-                        </Grid>
-                        <Grid Margin="0,5">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="Saída A3" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
-                            <TextBlock Grid.Column="1" Text="{Binding A3Volume, StringFormat={}{0:P0}}"
-                                       FontSize="11" Foreground="{DynamicResource YellowBrush}"
-                                       HorizontalAlignment="Right"/>
-                        </Grid>
-                        <Grid Margin="0,5">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="Virtual B2" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
-                            <TextBlock Grid.Column="1" Text="{Binding B2Volume, StringFormat={}{0:P0}}"
-                                       FontSize="11" Foreground="{DynamicResource AccentBrush}"
-                                       HorizontalAlignment="Right"/>
-                        </Grid>
-                        <Grid Margin="0,5">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="Ganho entrada" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
-                            <TextBlock Grid.Column="1" Text="{Binding InputGain, StringFormat={}{0:0.#} dB}"
-                                       FontSize="11" Foreground="{DynamicResource AccentBrush}"
-                                       HorizontalAlignment="Right"/>
-                        </Grid>
-                    </StackPanel>
                 </StackPanel>
 
                     <!-- Widget ASCII: fixo no rodapé do rail, só na Mesa (não cobre painéis). -->
@@ -267,7 +217,7 @@
 
             <!-- ==================== CONTEÚDO COM SCROLL AUTOMÁTICO (Sem cortes) ==================== -->
             <ScrollViewer Grid.Row="1" Margin="16,14,16,12"
-                          HorizontalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
                           VerticalScrollBarVisibility="Auto"
                           Focusable="False">
                 <Grid>
